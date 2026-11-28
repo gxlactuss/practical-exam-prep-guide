@@ -1,0 +1,35 @@
+mysql> SELECT StudentName, DeptID FROM Student WHERE NOT DeptID = 101 AND Age < 20;
++-----------------+--------+
+| StudentName     | DeptID |
++-----------------+--------+
+| Anjali Deshmukh |    103 |
++-----------------+--------+
+1 row in set (0.000 sec)
+
+mysql> SELECT StudentName, Age, DeptID FROM Student WHERE Age > 20 XOR DeptID = 103;
++-----------------+------+--------+
+| StudentName     | Age  | DeptID |
++-----------------+------+--------+
+| Sneha Kulkarni  |   21 |    102 |
+| Anjali Deshmukh |   19 |    103 |
+| Kabir Khan      |   23 |    104 |
++-----------------+------+--------+
+3 rows in set (0.000 sec)
+
+mysql> SELECT StudentName, DeptID FROM Student WHERE DeptID IN (101, 102) AND Age > 19;
++----------------+--------+
+| StudentName    | DeptID |
++----------------+--------+
+| Rohan Patil    |    102 |
+| Sneha Kulkarni |    102 |
++----------------+--------+
+2 rows in set (0.000 sec)
+
+mysql> SELECT StudentName, DeptID FROM Student WHERE DeptID NOT IN (101, 102) AND Age < 21;
++-----------------+--------+
+| StudentName     | DeptID |
++-----------------+--------+
+| Anjali Deshmukh |    103 |
+| Neha Joshi      |    104 |
++-----------------+--------+
+2 rows in set (0.000 sec)

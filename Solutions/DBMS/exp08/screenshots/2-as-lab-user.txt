@@ -1,0 +1,25 @@
+mysql> SELECT CURRENT_USER();
++--------------------+
+| CURRENT_USER()     |
++--------------------+
+| lab_user@localhost |
++--------------------+
+1 row in set (0.000 sec)
+
+mysql> SELECT AccNo, Holder, Balance FROM Account;
++-------+-------------+----------+
+| AccNo | Holder      | Balance  |
++-------+-------------+----------+
+|  1001 | Amit Sharma | 25000.00 |
+|  1002 | Priya Nair  | 48000.50 |
+|  1003 | Rohan Mehta | 12500.00 |
++-------+-------------+----------+
+3 rows in set (0.000 sec)
+
+mysql> INSERT INTO Account VALUES (1004, 'Sneha Iyer', 'Andheri', 9000.00);
+Query OK, 1 row affected (0.001 sec)
+
+mysql> UPDATE Account SET Balance = 0 WHERE AccNo = 1001;
+ERROR 1142 (42000): UPDATE command denied to user 'lab_user'@'localhost' for table 'account'
+mysql> DELETE FROM Account WHERE AccNo = 1002;
+ERROR 1142 (42000): DELETE command denied to user 'lab_user'@'localhost' for table 'account'

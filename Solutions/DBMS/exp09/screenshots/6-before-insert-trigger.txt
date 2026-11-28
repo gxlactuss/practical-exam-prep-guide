@@ -1,0 +1,29 @@
+mysql> DELIMITER //
+mysql> CREATE TRIGGER trg_marks_check
+    -> BEFORE INSERT ON Student
+    -> FOR EACH ROW
+    -> BEGIN
+    ->   IF NEW.Marks < 0 OR NEW.Marks > 100 THEN
+    ->     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Marks must be between 0 and 100';
+    ->   END IF;
+    ->   SET NEW.Result = IF(NEW.Marks >= 40, 'Pass', 'Fail');
+    -> END //
+Query OK, 0 rows affected (0.002 sec)
+
+mysql> DELIMITER ;
+mysql> INSERT INTO Student (StudentID, StudentName, DeptID, Marks) VALUES (108, 'Neha Joshi', 1, 72);
+Query OK, 1 row affected (0.002 sec)
+
+mysql> INSERT INTO Student (StudentID, StudentName, DeptID, Marks) VALUES (109, 'Arjun Das', 2, 28);
+Query OK, 1 row affected (0.001 sec)
+
+mysql> INSERT INTO Student (StudentID, StudentName, DeptID, Marks) VALUES (110, 'Zoya Khan', 3, 120);
+ERROR 1644 (45000): Marks must be between 0 and 100
+mysql> SELECT StudentID, StudentName, Marks, Result FROM Student WHERE StudentID >= 108;
++-----------+-------------+-------+--------+
+| StudentID | StudentName | Marks | Result |
++-----------+-------------+-------+--------+
+|       108 | Neha Joshi  |    72 | Pass   |
+|       109 | Arjun Das   |    28 | Fail   |
++-----------+-------------+-------+--------+
+2 rows in set (0.000 sec)

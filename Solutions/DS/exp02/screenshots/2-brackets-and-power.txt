@@ -1,0 +1,29 @@
+$ ./infix_postfix
+Enter infix expression: A+B*(C^D-E)^(F+G*H)-I
+
+Symbol Stack          Postfix
+A                     A
++      +              A
+B      +              AB
+*      +*             AB
+(      +*(            AB
+C      +*(            ABC
+^      +*(^           ABC
+D      +*(^           ABCD
+-      +*(-           ABCD^
+E      +*(-           ABCD^E
+)      +*             ABCD^E-
+^      +*^            ABCD^E-
+(      +*^(           ABCD^E-
+F      +*^(           ABCD^E-F
++      +*^(+          ABCD^E-F
+G      +*^(+          ABCD^E-FG
+*      +*^(+*         ABCD^E-FG
+H      +*^(+*         ABCD^E-FGH
+)      +*^            ABCD^E-FGH*+
+-      -              ABCD^E-FGH*+^*+
+I      -              ABCD^E-FGH*+^*+I
+                      ABCD^E-FGH*+^*+I-
+
+Infix   : A+B*(C^D-E)^(F+G*H)-I
+Postfix : ABCD^E-FGH*+^*+I-

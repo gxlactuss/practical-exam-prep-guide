@@ -1,0 +1,25 @@
+$ ./sll
+Weather Records - Singly Linked List
+
+1.Insert begin  2.Insert end  3.Insert at position
+4.Delete begin  5.Delete end  6.Delete at position  7.Delete by ID
+8.Search  9.Count  10.Display  11.Exit
+Enter choice: 4
+List is empty, nothing to delete
+Enter choice: 5
+List is empty, nothing to delete
+Enter choice: 6
+Position: 1
+Invalid position 1 (valid: 1 to 0)
+Enter choice: 7
+Station ID: 7
+Station 7 not found
+Enter choice: 8
+Station ID: 7
+Station 7 not found
+Enter choice: 10
+List is empty
+Enter choice: 9
+Number of records: 0
+Enter choice: 11
+Exiting

@@ -1,0 +1,22 @@
+mysql> SELECT @@autocommit;
++--------------+
+| @@autocommit |
++--------------+
+|            1 |
++--------------+
+1 row in set (0.000 sec)
+
+mysql> UPDATE Account SET Balance = Balance + 500 WHERE AccNo = 1003;
+Query OK, 1 row affected (0.001 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> ROLLBACK;
+Query OK, 0 rows affected (0.000 sec)
+
+mysql> SELECT AccNo, Balance FROM Account WHERE AccNo = 1003;
++-------+----------+
+| AccNo | Balance  |
++-------+----------+
+|  1003 | 13000.00 |
++-------+----------+
+1 row in set (0.000 sec)

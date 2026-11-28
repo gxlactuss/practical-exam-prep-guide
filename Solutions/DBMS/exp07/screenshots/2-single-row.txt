@@ -1,0 +1,19 @@
+mysql> SELECT EmpName, Salary
+    -> FROM Employee
+    -> WHERE Salary > (SELECT Salary FROM Employee WHERE EmpName = 'Amit Sharma');
+Empty set (0.000 sec)
+
+mysql> SELECT EmpName, Salary
+    -> FROM Employee
+    -> WHERE Salary > (SELECT Salary FROM Employee WHERE EmpName = 'Neha Joshi');
++-------------+----------+
+| EmpName     | Salary   |
++-------------+----------+
+| Amit Sharma | 75000.00 |
++-------------+----------+
+1 row in set (0.000 sec)
+
+mysql> SELECT EmpName, Salary
+    -> FROM Employee
+    -> WHERE Salary > (SELECT Salary FROM Employee WHERE Department = 'HR');
+ERROR 1242 (21000): Subquery returns more than 1 row

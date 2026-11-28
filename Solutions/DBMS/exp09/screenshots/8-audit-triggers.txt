@@ -1,0 +1,19 @@
+mysql> UPDATE Student SET Marks = 55 WHERE StudentID = 108;
+Query OK, 1 row affected (0.002 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> UPDATE Student SET DeptID = 2 WHERE StudentID = 108;
+Query OK, 1 row affected (0.001 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> DELETE FROM Student WHERE StudentID = 109;
+Query OK, 1 row affected (0.001 sec)
+
+mysql> SELECT StudentID, OldMarks, NewMarks, Action FROM Student_Audit;
++-----------+----------+----------+--------+
+| StudentID | OldMarks | NewMarks | Action |
++-----------+----------+----------+--------+
+|       108 |       72 |       55 | UPDATE |
+|       109 |       28 |     NULL | DELETE |
++-----------+----------+----------+--------+
+2 rows in set (0.000 sec)

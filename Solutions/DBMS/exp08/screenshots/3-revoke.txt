@@ -1,0 +1,11 @@
+mysql> REVOKE INSERT ON lab8_bank.* FROM 'lab_user'@'localhost';
+Query OK, 0 rows affected (0.001 sec)
+
+mysql> SHOW GRANTS FOR 'lab_user'@'localhost';
++---------------------------------------------------------+
+| Grants for lab_user@localhost                           |
++---------------------------------------------------------+
+| GRANT USAGE ON *.* TO `lab_user`@`localhost`            |
+| GRANT SELECT ON `lab8_bank`.* TO `lab_user`@`localhost` |
++---------------------------------------------------------+
+2 rows in set (0.000 sec)

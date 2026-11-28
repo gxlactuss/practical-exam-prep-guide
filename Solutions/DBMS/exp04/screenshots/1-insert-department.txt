@@ -1,0 +1,20 @@
+mysql> INSERT INTO Department VALUES (101, 'Computer Engineering', 'Main Campus');
+Query OK, 1 row affected (0.001 sec)
+
+mysql> INSERT INTO Department VALUES
+    ->   (102, 'Information Technology', 'Main Campus'),
+    ->   (103, 'Electronics', 'North Campus'),
+    ->   (104, 'Mechanical Engineering', 'Main Campus');
+Query OK, 3 rows affected (0.001 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+mysql> SELECT * FROM Department;
++--------+------------------------+--------------+
+| DeptID | DeptName               | Location     |
++--------+------------------------+--------------+
+|    101 | Computer Engineering   | Main Campus  |
+|    102 | Information Technology | Main Campus  |
+|    103 | Electronics            | North Campus |
+|    104 | Mechanical Engineering | Main Campus  |
++--------+------------------------+--------------+
+4 rows in set (0.000 sec)

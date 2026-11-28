@@ -1,0 +1,68 @@
+$ ./circular_queue
+Circular Observation Queue (array size 4)
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 1
+Station name: Mumbai
+Temperature (C): 40
+Observation added at index 0: Mumbai - 40 C
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 1
+Station name: Pune
+Temperature (C): 38
+Observation added at index 1: Pune - 38 C
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 1
+Station name: Nagpur
+Temperature (C): 45
+Observation added at index 2: Nagpur - 45 C
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 1
+Station name: Nashik
+Temperature (C): 39
+Observation added at index 3: Nashik - 39 C
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 2
+Observation processed from index 0: Mumbai - 40 C
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 2
+Observation processed from index 1: Pune - 38 C
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 1
+Station name: Jalgaon
+Temperature (C): 46
+Observation added at index 0: Jalgaon - 46 C
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 1
+Station name: Akola
+Temperature (C): 44
+Observation added at index 1: Akola - 44 C
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 1
+Station name: Satara
+Temperature (C): 41
+Queue Overflow! Cannot add Satara (all 4 slots in use)
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 4
+front = 2, rear = 1
+  [2] Nagpur - 45 C   <- FRONT
+  [3] Nashik - 39 C
+  [0] Jalgaon - 46 C
+  [1] Akola - 44 C   <- REAR
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 3
+Next to process (front): Nagpur - 45 C
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 5
+Exiting

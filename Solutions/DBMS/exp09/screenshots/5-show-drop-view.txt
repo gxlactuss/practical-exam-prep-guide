@@ -1,0 +1,23 @@
+mysql> SHOW FULL TABLES;
++------------------------+------------+
+| Tables_in_lab9_college | Table_type |
++------------------------+------------+
+| compstudents           | VIEW       |
+| Department             | BASE TABLE |
+| Student                | BASE TABLE |
+| studentdept            | VIEW       |
++------------------------+------------+
+4 rows in set (0.001 sec)
+
+mysql> DROP VIEW StudentDept;
+Query OK, 0 rows affected (0.001 sec)
+
+mysql> SHOW FULL TABLES;
++------------------------+------------+
+| Tables_in_lab9_college | Table_type |
++------------------------+------------+
+| compstudents           | VIEW       |
+| Department             | BASE TABLE |
+| Student                | BASE TABLE |
++------------------------+------------+
+3 rows in set (0.001 sec)

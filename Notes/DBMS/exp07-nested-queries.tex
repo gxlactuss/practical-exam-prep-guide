@@ -1,0 +1,277 @@
+\chapter{Experiment 7: Nested and complex queries}\label{exp:db7}
+
+\section*{Aim and objective}
+\textbf{Aim:} Perform nested queries and complex queries using SQL.
+
+\textbf{Objective:} Write single-row, multi-row and correlated subqueries, use \texttt{IN},
+\texttt{NOT IN}, \texttt{EXISTS}, \texttt{NOT EXISTS}, \texttt{ANY} and \texttt{ALL}, and use
+subqueries inside INSERT, UPDATE and DELETE.
+
+\textbf{Case study:} the lab manual's \texttt{Employee(EmpID, EmpName, Department, Salary, Age)},
+its copy \texttt{Employee\_BKP} and \texttt{Department(DeptName)}. Our Department table has
+Finance, which has no employees, so \texttt{NOT EXISTS} has something to find.
+
+%======================================================================
+\section{Basic concepts}
+
+\subsection{What is a subquery?}
+\begin{definition}{Nested query (subquery)}
+A query written inside another query, in parentheses. The inner query is the \emph{subquery}, the
+outer one is the \emph{main query}. The inner query runs first and its result is used by the outer
+query.
+\end{definition}
+Think of asking two questions in order: ``what is Neha's salary?'' (inner), then ``who earns more
+than that?'' (outer). A subquery can be in WHERE (most common), in FROM (a derived table), or in
+SELECT.
+
+\subsection{Types of subquery}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule
+\textbf{Type} & \textbf{Operators} & \textbf{Inner query returns}\\
+\midrule
+Single-row & \texttt{= > < >= <= <>} & Exactly one value\\
+Multi-row & \texttt{IN, NOT IN, ANY, ALL} & A list of values (one column)\\
+Existence & \texttt{EXISTS, NOT EXISTS} & Only checks whether any row comes back\\
+Correlated & any of the above & Depends on the current row of the outer query\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{mistake}{Single-row operator with a multi-row subquery}
+\texttt{Salary > (SELECT Salary FROM Employee WHERE Department = 'HR')} fails with error 1242,
+``Subquery returns more than 1 row'', because HR has three employees. Use \texttt{IN}, \texttt{ANY}
+or \texttt{ALL}, or make the inner query return one value (\texttt{MAX}, \texttt{AVG}).
+\end{mistake}
+
+\subsection{IN and NOT IN}
+\texttt{x IN (list)} is true if x equals any value of the list. \texttt{NOT IN} is the opposite.
+Example: employees in departments where someone earns more than 60000. The inner query gives
+\{IT\}, so the outer query returns the IT employees.
+
+\begin{mistake}{NOT IN and NULL}
+If the subquery list contains even one NULL, \texttt{NOT IN} returns \emph{no rows at all}.
+\texttt{x NOT IN (a, NULL)} means \texttt{x <> a AND x <> NULL}, and the second part is never true
+(it is unknown). Fix it by adding \texttt{WHERE col IS NOT NULL} inside the subquery, or use
+\texttt{NOT EXISTS}, which is not affected by NULL. The output shows this.
+\end{mistake}
+
+\subsection{EXISTS and NOT EXISTS}
+\texttt{EXISTS (subquery)} is true if the subquery returns at least one row, and false if it returns
+none. What the subquery selects does not matter (\texttt{SELECT *} is the habit). Usually the
+subquery is \emph{correlated}: it refers to the outer row, so it asks ``does this particular row
+have a match?''.
+
+\begin{note}{The manual's EXISTS example is not correlated}
+The manual's \texttt{EXISTS (SELECT * FROM Employee WHERE Department = 'IT')} does not use the
+outer row, so it is either true for every outer row (all 8 employees returned) or false for all
+(none returned). It only demonstrates the syntax. The real use is the correlated form, which finds
+departments with, or without, employees. Both are shown in the output.
+\end{note}
+
+\subsection{ANY and ALL}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+\textbf{Condition} & \textbf{True when}\\
+\midrule
+\texttt{x > ANY (list)} & x is greater than at least one value, same as \texttt{x > MIN(list)}\\
+\texttt{x > ALL (list)} & x is greater than every value, same as \texttt{x > MAX(list)}\\
+\texttt{x = ANY (list)} & x equals some value, same as \texttt{x IN (list)}\\
+\texttt{x <> ALL (list)} & x differs from every value, same as \texttt{x NOT IN (list)}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\texttt{SOME} is a synonym of \texttt{ANY}. Note that \texttt{<> ANY} is \emph{not} the same as
+\texttt{NOT IN}.
+
+\subsection{Correlated subquery}
+\begin{definition}{Correlated subquery}
+A subquery that uses a column of the outer query. It cannot run on its own, and it is evaluated
+again for each row of the outer query.
+\end{definition}
+Example: employees earning more than the average of \emph{their own} department. For each
+employee the inner query computes the average of that employee's department.
+
+\begin{center}
+\small
+\begin{tikzpicture}[font=\small, node distance=1.2cm,
+  b/.style={draw, rounded corners=3pt, align=center, inner sep=6pt, fill=black!4}]
+  \node[b] (a) {Outer query\\takes one row\\(E1)};
+  \node[b, right=2.2cm of a] (b2) {Inner query runs\\for that row's\\Department};
+  \node[b, right=2.2cm of b2] (c) {Compare E1.Salary\\with the average};
+  \draw[-{Stealth}] (a) -- (b2); \draw[-{Stealth}] (b2) -- (c);
+  \draw[-{Stealth}, dashed] (c.south) -- ++(0,-0.8) -| node[pos=0.25, below] {next row} (a.south);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Subquery in INSERT, UPDATE and DELETE}
+\begin{itemize}
+\item \textbf{INSERT \ldots SELECT} copies rows from one table to another:
+\texttt{INSERT INTO Employee\_BKP SELECT * FROM Employee WHERE Salary > 60000;} The columns must
+match in number and order.
+\item \textbf{UPDATE} and \textbf{DELETE} can use a subquery in their WHERE clause.
+\end{itemize}
+
+\begin{keyidea}{MySQL error 1093 and the derived table trick}
+MySQL does not allow an UPDATE or DELETE whose subquery reads from \emph{the same table} it is
+changing: ``You can't specify target table 'Employee' for update in FROM clause'' (error 1093).
+The fix is to wrap the subquery in another SELECT in the FROM clause, with an alias:
+\texttt{(SELECT Department FROM (SELECT Department FROM Employee WHERE \ldots) AS Temp)}. MySQL
+then builds the inner result as a temporary \emph{derived table} first, so the table being
+changed is no longer read directly. The alias (\texttt{AS Temp}) is compulsory for any derived
+table. The manual shows this trick only for DELETE, but the manual's UPDATE example fails in the
+same way and needs it too.
+\end{keyidea}
+
+\subsection{Subquery or join?}
+Many subqueries can be written as a join, and the result is the same. A join is usually at least as
+fast and lets you show columns of both tables. A subquery is easier to read when you only need
+to filter (``employees whose department is in this list''), and is needed for aggregates such as
+``above the average'' or for \texttt{NOT EXISTS}. Modern MySQL (5.6 and later) can often turn an
+IN subquery into a join by itself.
+
+%======================================================================
+\section{Queries}
+File: \texttt{Solutions/DBMS/exp07/exp07.sql}. Run it with \texttt{mysql -u root < exp07.sql}.
+Database: \texttt{lab7\_company}.
+
+\subsection{The data}
+\shot{exp07/screenshots/1-tables.png}{Employee (8 rows) and Department (IT, HR, Sales, Finance)}
+
+\subsection{Single-row subquery}
+\begin{sql}
+SELECT EmpName, Salary FROM Employee
+WHERE Salary > (SELECT Salary FROM Employee WHERE EmpName = 'Neha Joshi');
+\end{sql}
+\shot{exp07/screenshots/2-single-row.png}{Amit has the top salary so nobody earns more (empty set). Only Amit earns more than Neha. The third query fails with error 1242}
+
+\subsection{IN and NOT IN}
+\begin{sql}
+SELECT EmpName, Department, Salary FROM Employee
+WHERE Department IN (SELECT Department FROM Employee WHERE Salary > 60000);
+\end{sql}
+\shot{exp07/screenshots/3-in-not-in.png}{IN returns the 3 IT employees. NOT IN returns the other 5}
+
+\subsection{EXISTS and NOT EXISTS}
+\begin{sql}
+SELECT D.DeptName FROM Department D
+WHERE NOT EXISTS (SELECT * FROM Employee E WHERE E.Department = D.DeptName);
+\end{sql}
+\shot{exp07/screenshots/4-exists.png}{The manual's form returns all 8 rows or 0. The correlated form lists departments with employees, and Finance as the one without}
+
+\subsection{ANY and ALL}
+\begin{sql}
+SELECT EmpName, Salary FROM Employee
+WHERE Salary > ANY (SELECT Salary FROM Employee WHERE Department = 'HR');
+SELECT EmpName, Salary FROM Employee
+WHERE Salary > ALL (SELECT Salary FROM Employee WHERE Department = 'HR');
+\end{sql}
+HR salaries are 45000, 38000 and 51000. ANY means above 38000 (the smallest), ALL means above
+51000 (the largest).
+\shot{exp07/screenshots/5-any-all.png}{ANY gives 7 rows, ALL gives 4. The last query shows that = ANY gives the same rows as IN}
+
+\subsection{Correlated subquery}
+\begin{sql}
+SELECT E1.EmpID, E1.EmpName, E1.Department, E1.Salary
+FROM Employee E1
+WHERE E1.Salary > (SELECT AVG(E2.Salary) FROM Employee E2
+                   WHERE E2.Department = E1.Department);
+\end{sql}
+\shot{exp07/screenshots/6-correlated.png}{Each person beats their own department average (IT 61666.67, HR 44666.67, Sales 55000.00)}
+
+\subsection{NOT IN with NULL}
+We add a Trainee table where one trainee has no department (NULL). ``Which departments have no
+trainee?'' should be Finance, HR and Sales.
+\shot{exp07/screenshots/7-not-in-null.png}{NOT IN returns an empty set because of the NULL. Filtering the NULL out, or using NOT EXISTS, gives the right answer}
+
+\subsection{Subquery versus join}
+\shot{exp07/screenshots/8-subquery-vs-join.png}{The IN subquery and the join return the same 8 names}
+
+\subsection{INSERT with a subquery}
+\begin{sql}
+INSERT INTO Employee_BKP SELECT * FROM Employee WHERE Salary > 60000;
+INSERT INTO Employee_BKP
+SELECT * FROM Employee WHERE EmpID NOT IN (SELECT EmpID FROM Employee_BKP);
+\end{sql}
+The second statement copies only the rows that are not yet in the backup, so the backup ends up
+with all 8 rows and no duplicate key error.
+\shot{exp07/screenshots/9-insert-subquery.png}{2 rows copied first, then the remaining 6}
+
+\subsection{UPDATE with a subquery, and error 1093}
+\begin{sql}
+UPDATE Employee SET Salary = Salary * 1.10
+WHERE Department IN
+  (SELECT Department FROM (SELECT Department FROM Employee
+                           WHERE Department = 'IT') AS Temp);
+\end{sql}
+\shot{exp07/screenshots/10-update-subquery.png}{The manual's form fails with error 1093. With the derived table, 3 IT salaries rise by 10 percent}
+
+\subsection{DELETE with a subquery, error and fix}
+\shot{exp07/screenshots/11-delete-error.png}{DELETE with a subquery on the same table gives error 1093}
+\begin{sql}
+DELETE FROM Employee
+WHERE Department IN
+  (SELECT Department
+   FROM (SELECT Department FROM Employee WHERE Department = 'Sales') AS Temp);
+\end{sql}
+\shot{exp07/screenshots/12-delete-fix.png}{With the AS Temp derived table, the 2 Sales employees are deleted}
+
+\begin{examtip}{Rewrite for the lab}
+In real code the last two examples are simply \texttt{WHERE Department = 'IT'} and
+\texttt{WHERE Department = 'Sales'}. The manual itself says the subquery is only there to
+demonstrate the feature. Say this if the examiner asks.
+\end{examtip}
+
+%======================================================================
+\section{Viva questions}
+\begin{enumerate}[leftmargin=*,itemsep=0.6em]
+\vq{What is a nested query (subquery)?}
+{A query inside another query, written in parentheses. The inner query runs first and gives its
+result to the outer query.}
+\vq{What is a single-row subquery? Which operators go with it?}
+{One that returns exactly one value. Used with \texttt{=, >, <, >=, <=, <>}. If it returns more than
+one row MySQL gives error 1242.}
+\vq{Difference between IN and = ?}
+{\texttt{=} compares with one value, so the subquery must return one row. IN compares with a list
+and is true if any value matches.}
+\vq{What does NOT IN do when the subquery returns a NULL?}
+{It returns no rows, because comparing with NULL is unknown, never true. Add
+\texttt{IS NOT NULL} in the subquery or use NOT EXISTS.}
+\vq{How does EXISTS work? How is it different from IN?}
+{EXISTS is true if the subquery returns at least one row and stops at the first one. It checks
+presence and is usually correlated. IN compares a value with a list. NOT EXISTS is safe with NULL,
+NOT IN is not.}
+\vq{Explain ANY and ALL.}
+{\texttt{> ANY} is true if the value is greater than at least one value of the list (greater than the
+minimum). \texttt{> ALL} is true if it is greater than every value (greater than the maximum).}
+\vq{Is \texttt{= ANY} the same as IN?}
+{Yes. \texttt{x = ANY (list)} and \texttt{x IN (list)} give the same result. \texttt{<> ALL} is the same
+as NOT IN.}
+\vq{What is a correlated subquery? How is it different from a normal one?}
+{A subquery that uses a column of the outer query, so it is re-evaluated for every outer row. A
+normal subquery is independent and runs once.}
+\vq{Find employees earning more than the average salary of their department.}
+{A correlated subquery: \texttt{WHERE E1.Salary > (SELECT AVG(E2.Salary) FROM Employee E2 WHERE
+E2.Department = E1.Department)}.}
+\vq{How do you copy rows from one table to another?}
+{\texttt{INSERT INTO Employee\_BKP SELECT * FROM Employee WHERE \ldots;} The column count and order must
+match. \texttt{CREATE TABLE new AS SELECT \ldots} creates and copies in one step.}
+\vq{Why does MySQL give error 1093 for DELETE or UPDATE with a subquery? How is it fixed?}
+{MySQL does not allow reading from the table being changed in a subquery. Wrap the subquery in a
+derived table, \texttt{(SELECT \ldots) AS Temp}, so MySQL builds it first. The alias is compulsory.}
+\vq{Subquery or join, which is better?}
+{A join is usually as fast or faster and can show columns of both tables. A subquery reads more
+easily for filters and is needed for aggregates, NOT EXISTS and correlated conditions. Many can be
+written either way.}
+\end{enumerate}
+
+%======================================================================
+\section{Conclusion (sample)}
+We wrote single-row, multi-row (IN, NOT IN, ANY, ALL), EXISTS and NOT EXISTS, and correlated
+subqueries on the Employee table, and used subqueries inside INSERT, UPDATE and DELETE. We saw that
+NOT IN fails silently when the list has a NULL, that \texttt{= ANY} behaves like IN, and that MySQL
+rejects an UPDATE or DELETE that reads the same table in a subquery (error 1093) until the subquery
+is wrapped in a derived table.

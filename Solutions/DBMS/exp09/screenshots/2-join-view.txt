@@ -1,0 +1,16 @@
+mysql> CREATE VIEW StudentDept AS
+    ->   SELECT s.StudentID, s.StudentName, d.DeptName, s.Marks
+    ->   FROM Student s JOIN Department d ON s.DeptID = d.DeptID;
+Query OK, 0 rows affected (0.002 sec)
+
+mysql> SELECT * FROM StudentDept;
++-----------+--------------+------------------------+-------+
+| StudentID | StudentName  | DeptName               | Marks |
++-----------+--------------+------------------------+-------+
+|       101 | Aarav Patil  | Computer Engineering   |    82 |
+|       102 | Sneha Iyer   | Computer Engineering   |    35 |
+|       105 | Kabir Shaikh | Computer Engineering   |  NULL |
+|       103 | Rohan Mehta  | Mechanical Engineering |    67 |
+|       104 | Priya Nair   | IT                     |    91 |
++-----------+--------------+------------------------+-------+
+5 rows in set (0.001 sec)

@@ -1,0 +1,19 @@
+mysql> SELECT E.EmpName AS employee_without_dept
+    -> FROM Employee E LEFT JOIN Department D ON E.DeptID = D.DeptID
+    -> WHERE D.DeptID IS NULL;
++-----------------------+
+| employee_without_dept |
++-----------------------+
+| Sandeep Rao           |
++-----------------------+
+1 row in set (0.000 sec)
+
+mysql> SELECT D.DeptName AS dept_without_employees
+    -> FROM Employee E RIGHT JOIN Department D ON E.DeptID = D.DeptID
+    -> WHERE E.EmpID IS NULL;
++------------------------+
+| dept_without_employees |
++------------------------+
+| Finance                |
++------------------------+
+1 row in set (0.001 sec)

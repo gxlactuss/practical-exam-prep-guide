@@ -1,0 +1,309 @@
+\chapter{Experiment 6: Join operations}\label{exp:db6}
+
+\section*{Aim and objective}
+\textbf{Aim:} Perform join operations in SQL.
+
+\textbf{Objective:} Understand why joins are needed, and retrieve related data from two tables
+using cross join, equi (inner) join, natural join, left, right and full outer join, with the
+\texttt{ON}, \texttt{USING}, \texttt{WHERE} and \texttt{UNION} clauses.
+
+\textbf{Case study:} the lab manual's \texttt{Employee(EmpID, EmpName, DeptID)} and
+\texttt{Department(DeptID, DeptName)}, joined on the common column \texttt{DeptID}. Our data has
+one employee with no department (Sandeep) and one department with no employees
+(Finance), so the outer joins have something to show.
+
+%======================================================================
+\section{Basic concepts}
+
+\subsection{Why do we need a join?}
+A good design keeps each fact in one place. The employee table stores only a department
+\emph{number}, and the department name lives in the Department table. To print ``Amit works in
+Computer'' we must bring the two tables together. A \textbf{join} combines rows of two (or more)
+tables, based on a condition that links them, usually
+\texttt{foreign key = primary key}.
+
+\begin{definition}{Join}
+An operation that combines columns from two tables into one result by pairing rows that satisfy a
+join condition. The tables are not changed, only the query result is wider.
+\end{definition}
+
+\subsection{The two tables used}
+\begin{center}
+\small
+\begin{tabular}{r l r}
+\toprule
+\multicolumn{3}{c}{\textbf{Department}}\\
+DeptID & DeptName & Location\\
+\midrule
+10 & Computer & Mumbai\\
+20 & Mechanical & Pune\\
+30 & HR & Mumbai\\
+40 & Finance & Nashik\\
+\bottomrule
+\end{tabular}
+\hspace{2em}
+\begin{tabular}{r l r}
+\toprule
+\multicolumn{3}{c}{\textbf{Employee} (main columns)}\\
+EmpID & EmpName & DeptID\\
+\midrule
+1 & Amit Sharma & 10\\
+2 & Neha Joshi & 10\\
+3 & Rahul Verma & 20\\
+4 & Priya Nair & 30\\
+5 & Sandeep Rao & NULL\\
+6 & Kavita Patil & 20\\
+\bottomrule
+\end{tabular}
+\end{center}
+Employee 5 has no department, and department 40 has no employee. Neither can match under an
+equality test, because \texttt{NULL = anything} is never true.
+
+\subsection{Which rows does each join keep?}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X c c c}
+\toprule
+\textbf{Join} & \textbf{Result} & \textbf{Matched} & \textbf{No-match E} & \textbf{No-match D}\\
+\midrule
+CROSS JOIN & Every Employee row with every Department row & all pairs & --- & ---\\
+INNER / equi JOIN & Only rows with a match & yes & no & no\\
+LEFT JOIN & All left rows, NULLs on the right where no match & yes & yes & no\\
+RIGHT JOIN & All right rows, NULLs on the left where no match & yes & no & yes\\
+FULL OUTER JOIN & All rows of both tables & yes & yes & yes\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}[font=\small]
+  \foreach \x/\name/\k in {0/Inner/0, 3.6/Left/1, 7.2/Right/2, 10.8/Full/3}{
+    \begin{scope}[shift={(\x,0)}]
+      \ifnum\k=0 \begin{scope}\clip (0,0) circle (0.8);\fill[blue!25] (1,0) circle (0.8);\end{scope}\fi
+      \ifnum\k=1 \fill[blue!25] (0,0) circle (0.8);\fi
+      \ifnum\k=2 \fill[blue!25] (1,0) circle (0.8);\fi
+      \ifnum\k=3 \fill[blue!25] (0,0) circle (0.8); \fill[blue!25] (1,0) circle (0.8);\fi
+      \draw[thick] (0,0) circle (0.8); \draw[thick] (1,0) circle (0.8);
+      \node at (0,0) {E}; \node at (1,0) {D};
+      \node at (0.5,-1.3) {\textbf{\name}};
+    \end{scope}
+  }
+\end{tikzpicture}
+\end{center}
+\begin{center}\small E = Employee (left table), D = Department (right table). Shaded = rows kept.\end{center}
+
+\subsection{Cross join}
+Pairs every row of the first table with every row of the second (Cartesian product). If the tables
+have $m$ and $n$ rows, the result has $m \times n$ rows: here $6 \times 4 = 24$. It has no join
+condition. It is rarely useful by itself, but it explains the others: every other join is a cross
+join followed by a filter.
+
+\begin{mistake}{Forgetting the join condition}
+\texttt{SELECT * FROM Employee, Department;} (comma form, no WHERE) silently gives the full
+$m \times n$ cross product. If a join returns far too many rows, the condition is missing.
+\end{mistake}
+
+\subsection{Equi join (inner join)}
+A join whose condition uses \texttt{=}. It keeps only rows that have a match in both tables. It can
+be written in two ways with the same result:
+Old (WHERE) form:
+\begin{sql}
+FROM Employee, Department WHERE Employee.DeptID = Department.DeptID
+\end{sql}
+Modern (JOIN) form:
+\begin{sql}
+FROM Employee INNER JOIN Department ON Employee.DeptID = Department.DeptID
+\end{sql}
+The JOIN form is preferred because the join condition (ON) is kept apart from the filter
+conditions (WHERE). \texttt{INNER} is optional: plain \texttt{JOIN} means inner join in MySQL. A join
+with a condition other than \texttt{=} (for example \texttt{A.Salary > B.Salary}) is a
+\textbf{non-equi join}.
+
+\subsection{Natural join and USING}
+\textbf{NATURAL JOIN} joins on \emph{all} columns that have the same name in both tables, and shows
+the common column once. \textbf{USING (col)} is similar, but you name the column yourself, so it is
+safer. Both show the common column only once, unlike \texttt{ON}, which shows it twice if you select
+\texttt{*}.
+
+\begin{mistake}{Natural join joins on every same-named column}
+You cannot choose the column. If both tables also happen to have a column with the same name (say
+\texttt{City}) it silently becomes part of the condition, and rows disappear. If a table later gets
+a new column with a common name, an old NATURAL JOIN query changes meaning without any error.
+In practice prefer \texttt{JOIN \ldots ON} or \texttt{USING}. In MySQL, a NATURAL JOIN with no
+common column behaves like a cross join.
+\end{mistake}
+
+\subsection{Outer joins}
+An inner join throws away rows that find no partner. An \textbf{outer join} keeps them and fills
+the missing side with NULL. \texttt{LEFT JOIN} keeps all rows of the table written before the word
+JOIN, \texttt{RIGHT JOIN} keeps all rows of the table after it. The keyword \texttt{OUTER} is optional
+(\texttt{LEFT OUTER JOIN} = \texttt{LEFT JOIN}). A \texttt{RIGHT JOIN} is just a \texttt{LEFT JOIN}
+with the tables swapped.
+
+\begin{keyidea}{Finding rows with no match}
+Do a LEFT JOIN, then keep only the rows where a column of the right table (its primary key) is
+NULL: \texttt{WHERE D.DeptID IS NULL}. This lists employees without a department. The same with a
+RIGHT JOIN lists departments without employees. It is a very common exam question.
+\end{keyidea}
+
+\subsection{Full outer join in MySQL}
+A full outer join keeps unmatched rows from both sides. \textbf{MySQL has no FULL OUTER JOIN}, in
+the manual's 5.6 and in current versions too (it gives a syntax error, see the output). It is
+simulated by combining a LEFT JOIN and a RIGHT JOIN with \texttt{UNION}.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+\textbf{UNION} & Combines two results and \emph{removes duplicate rows}. Needed here, because the matched rows appear in both the left and right join.\\
+\textbf{UNION ALL} & Combines two results and \emph{keeps duplicates}. Faster (no duplicate check) but the matched rows would be listed twice.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Both selects must return the same number of columns with compatible types. For a faster exact
+version use UNION ALL and make the second select only the unmatched right rows
+(\texttt{WHERE E.EmpID IS NULL}), as shown in the output.
+
+\subsection{Self join}
+A table joined to itself, using two aliases, to compare rows of the same table. Our Employee table
+has \texttt{ManagerID}, which holds the \texttt{EmpID} of the employee's manager. Joining Employee
+as \texttt{W} (worker) to Employee as \texttt{M} (manager) gives each worker with the manager's name.
+
+%======================================================================
+\section{Queries}
+File: \texttt{Solutions/DBMS/exp06/exp06.sql}. Run it with \texttt{mysql -u root < exp06.sql}.
+Database: \texttt{lab6\_company}. Employee also has \texttt{Salary}, \texttt{ManagerID} and
+\texttt{City}.
+
+\subsection{The data}
+\shot{exp06/screenshots/1-tables.png}{Department (4 rows) and Employee (6 rows). Sandeep has DeptID NULL, Finance has no employee}
+
+\subsection{Cross join}
+\begin{sql}
+SELECT * FROM Employee CROSS JOIN Department;
+\end{sql}
+The first three queries only count rows: $6 \times 4 = 24$. The last one shows Amit paired with
+every department.
+\shot{exp06/screenshots/2-cross-join.png}{Cross join gives m x n rows}
+
+\subsection{Equi join (inner join), both forms}
+\begin{sql}
+SELECT Employee.EmpID, Employee.EmpName, Department.DeptName
+FROM Employee, Department
+WHERE Employee.DeptID = Department.DeptID;
+
+SELECT E.EmpID, E.EmpName, D.DeptName
+FROM Employee E INNER JOIN Department D ON E.DeptID = D.DeptID;
+\end{sql}
+\shot{exp06/screenshots/3-inner-join.png}{Same 5 rows from both forms. Sandeep (NULL) and Finance are missing}
+
+\subsection{USING and NATURAL JOIN}
+\begin{sql}
+SELECT EmpID, EmpName, DeptName FROM Employee JOIN Department USING (DeptID);
+SELECT EmpID, EmpName, DeptID, DeptName FROM Employee NATURAL JOIN Department;
+\end{sql}
+\shot{exp06/screenshots/4-using-natural.png}{Both join on DeptID, the only column the two tables share}
+
+\subsection{Natural join pitfall}
+We make a table whose department city column is also called \texttt{City}. Employee has a
+\texttt{City} too (where the employee lives), so NATURAL JOIN now matches on DeptID \emph{and}
+City. Neha (lives in Thane, but her department is in Mumbai) drops out, even though she is in department 10. The
+ON version, which uses DeptID only, keeps her.
+\shot{exp06/screenshots/5-natural-pitfall.png}{NATURAL JOIN returns 4 rows, the explicit ON join returns 5}
+
+\subsection{LEFT and RIGHT join}
+\begin{sql}
+SELECT E.EmpName, D.DeptName
+FROM Employee E LEFT JOIN Department D ON E.DeptID = D.DeptID;
+
+SELECT E.EmpName, D.DeptName
+FROM Employee E RIGHT JOIN Department D ON E.DeptID = D.DeptID;
+\end{sql}
+\shot{exp06/screenshots/6-left-right.png}{LEFT keeps Sandeep with a NULL department. RIGHT keeps Finance with a NULL employee}
+
+\subsection{Finding unmatched rows}
+\begin{sql}
+SELECT E.EmpName AS employee_without_dept
+FROM Employee E LEFT JOIN Department D ON E.DeptID = D.DeptID
+WHERE D.DeptID IS NULL;
+\end{sql}
+\shot{exp06/screenshots/7-find-unmatched.png}{Sandeep has no department, Finance has no employee}
+
+\subsection{Full outer join}
+\begin{sql}
+SELECT E.EmpName, D.DeptName
+FROM Employee E LEFT JOIN Department D ON E.DeptID = D.DeptID
+UNION
+SELECT E.EmpName, D.DeptName
+FROM Employee E RIGHT JOIN Department D ON E.DeptID = D.DeptID;
+\end{sql}
+\shot{exp06/screenshots/8-full-outer.png}{FULL OUTER JOIN gives error 1064. The UNION version returns 7 rows: 5 matched, Sandeep and Finance}
+
+\subsection{UNION vs UNION ALL}
+\shot{exp06/screenshots/9-union-all.png}{UNION ALL repeats the 5 matched rows (12 rows). Taking only the unmatched right rows in the second query gives the correct 7}
+
+\subsection{Self join and non-equi join}
+\begin{sql}
+SELECT W.EmpName AS employee, M.EmpName AS manager
+FROM Employee W LEFT JOIN Employee M ON W.ManagerID = M.EmpID;
+
+SELECT A.EmpName, A.Salary, B.EmpName AS earns_less_than_him
+FROM Employee A JOIN Employee B ON A.Salary > B.Salary
+WHERE A.EmpID = 4;
+\end{sql}
+\shot{exp06/screenshots/10-self-non-equi.png}{Amit has no manager (NULL). Priya (41000) earns more than only Sandeep (36000)}
+
+\begin{examtip}{Which join to write}
+``All employees, even those without a department'' means LEFT JOIN from Employee.
+``All departments, even empty ones'' means RIGHT JOIN from Employee, or LEFT JOIN from
+Department. ``Everything from both tables'' means the UNION of the two.
+\end{examtip}
+
+%======================================================================
+\section{Viva questions}
+\begin{enumerate}[leftmargin=*,itemsep=0.6em]
+\vq{What is a join? Why do we need it?}
+{A join combines rows of two or more tables using a related column. Data is split across tables
+to avoid repetition, so a join brings it back together when we need it in one result.}
+\vq{What is a cross join? How many rows does it give?}
+{It pairs every row of the first table with every row of the second (Cartesian product). For $m$
+and $n$ rows it gives $m \times n$ rows. It has no join condition.}
+\vq{What is an equi join? How is it different from an inner join?}
+{An equi join uses the \texttt{=} operator in its condition. An inner join keeps only the matching
+rows. An inner join with an equality condition is an equi join, so in practice they mean the same.}
+\vq{Write an inner join in the WHERE form and in the JOIN form.}
+{\texttt{FROM E, D WHERE E.DeptID = D.DeptID} and \texttt{FROM E INNER JOIN D ON E.DeptID = D.DeptID}.
+Both give the same rows. The JOIN form is clearer and safer.}
+\vq{What is a natural join? What is its danger?}
+{It joins on all columns with the same name in both tables and shows them once. If an unwanted
+column has the same name it becomes part of the condition and rows are lost, and adding a column
+later can change the result. USING or ON is safer.}
+\vq{Difference between ON and USING?}
+{ON takes any condition and works with different column names. USING (col) needs the same column name
+in both tables and shows that column only once in the output.}
+\vq{Difference between LEFT, RIGHT and FULL outer join?}
+{LEFT keeps all rows of the left table, RIGHT keeps all rows of the right table, FULL keeps all rows
+of both. Missing partners are shown as NULL.}
+\vq{Does MySQL support FULL OUTER JOIN? How do you get it?}
+{No. Combine a LEFT JOIN and a RIGHT JOIN with UNION. UNION removes the duplicate matched rows.}
+\vq{Difference between UNION and UNION ALL?}
+{UNION removes duplicate rows from the combined result, UNION ALL keeps them and is faster.
+Both queries need the same number of columns with compatible types.}
+\vq{How do you list employees who have no department?}
+{LEFT JOIN Employee to Department and add \texttt{WHERE D.DeptID IS NULL}. It cannot be written
+with \texttt{= NULL}, because comparing with NULL is never true.}
+\vq{What is a self join? Give an example.}
+{A table joined to itself using two aliases. Employee W joined to Employee M on
+\texttt{W.ManagerID = M.EmpID} gives each employee with the manager's name.}
+\vq{What is a non-equi join?}
+{A join whose condition uses an operator other than \texttt{=}, such as \texttt{>}, \texttt{<} or
+\texttt{BETWEEN}. Example: matching each employee to a salary grade whose range contains the salary.}
+\end{enumerate}
+
+%======================================================================
+\section{Conclusion (sample)}
+We joined the Employee and Department tables using cross join (which gave $6 \times 4 = 24$
+rows), equi join in WHERE and JOIN form, natural join and USING, and left, right and full outer
+joins. The outer joins kept the employee without a department and the department without
+employees, shown with NULLs. MySQL has no FULL OUTER JOIN, so we built it with LEFT JOIN, RIGHT JOIN
+and UNION. We also saw how NATURAL JOIN can lose rows, and used a self join and a non-equi join.

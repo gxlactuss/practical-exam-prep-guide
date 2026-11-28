@@ -1,0 +1,37 @@
+mysql> SELECT EmpName, Salary FROM Employee
+    -> WHERE Salary > ANY (SELECT Salary FROM Employee WHERE Department = 'HR');
++--------------+----------+
+| EmpName      | Salary   |
++--------------+----------+
+| Amit Sharma  | 75000.00 |
+| Neha Joshi   | 62000.00 |
+| Rahul Verma  | 45000.00 |
+| Sandeep Rao  | 52000.00 |
+| Kavita Patil | 58000.00 |
+| Rohan Mehta  | 48000.00 |
+| Anita Desai  | 51000.00 |
++--------------+----------+
+7 rows in set (0.001 sec)
+
+mysql> SELECT EmpName, Salary FROM Employee
+    -> WHERE Salary > ALL (SELECT Salary FROM Employee WHERE Department = 'HR');
++--------------+----------+
+| EmpName      | Salary   |
++--------------+----------+
+| Amit Sharma  | 75000.00 |
+| Neha Joshi   | 62000.00 |
+| Sandeep Rao  | 52000.00 |
+| Kavita Patil | 58000.00 |
++--------------+----------+
+4 rows in set (0.000 sec)
+
+mysql> SELECT EmpName, Department FROM Employee
+    -> WHERE Department = ANY (SELECT Department FROM Employee WHERE Salary > 60000);
++-------------+------------+
+| EmpName     | Department |
++-------------+------------+
+| Amit Sharma | IT         |
+| Neha Joshi  | IT         |
+| Rohan Mehta | IT         |
++-------------+------------+
+3 rows in set (0.000 sec)

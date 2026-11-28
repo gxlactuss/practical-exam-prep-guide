@@ -1,0 +1,25 @@
+mysql> UPDATE CompStudents SET Marks = 40 WHERE StudentID = 102;
+Query OK, 1 row affected (0.001 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> SELECT * FROM CompStudents;
++-----------+--------------+-------+
+| StudentID | StudentName  | Marks |
++-----------+--------------+-------+
+|       101 | Aarav Patil  |    82 |
+|       102 | Sneha Iyer   |    40 |
+|       105 | Kabir Shaikh |  NULL |
++-----------+--------------+-------+
+3 rows in set (0.000 sec)
+
+mysql> SELECT StudentID, StudentName, Marks FROM Student WHERE StudentID = 102;
++-----------+-------------+-------+
+| StudentID | StudentName | Marks |
++-----------+-------------+-------+
+|       102 | Sneha Iyer  |    40 |
++-----------+-------------+-------+
+1 row in set (0.000 sec)
+
+mysql> UPDATE StudentDept SET Marks = 58 WHERE StudentID = 105;
+Query OK, 1 row affected (0.001 sec)
+Rows matched: 1  Changed: 1  Warnings: 0

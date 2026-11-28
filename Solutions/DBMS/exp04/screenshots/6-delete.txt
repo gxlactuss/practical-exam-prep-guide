@@ -1,0 +1,30 @@
+mysql> DELETE FROM Student WHERE StudentID = 5;
+Query OK, 1 row affected (0.001 sec)
+
+mysql> SELECT StudentID, StudentName FROM Student;
++-----------+----------------+
+| StudentID | StudentName    |
++-----------+----------------+
+|         1 | Amit Sharma    |
+|         2 | Priya Nair     |
+|         3 | Rohan Patil    |
+|         4 | Sneha Kulkarni |
++-----------+----------------+
+4 rows in set (0.000 sec)
+
+mysql> UPDATE Student SET Status = 'Inactive' WHERE StudentID = 2;
+Query OK, 1 row affected (0.001 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> DELETE FROM Student WHERE Status = 'Inactive';
+Query OK, 1 row affected (0.003 sec)
+
+mysql> SELECT StudentID, StudentName, Status FROM Student;
++-----------+----------------+--------+
+| StudentID | StudentName    | Status |
++-----------+----------------+--------+
+|         1 | Amit Sharma    | Active |
+|         3 | Rohan Patil    | Active |
+|         4 | Sneha Kulkarni | Active |
++-----------+----------------+--------+
+3 rows in set (0.000 sec)

@@ -1,0 +1,21 @@
+mysql> SELECT TRIGGER_NAME, EVENT_MANIPULATION, ACTION_TIMING FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = 'lab9_college';
++--------------------+--------------------+---------------+
+| TRIGGER_NAME       | EVENT_MANIPULATION | ACTION_TIMING |
++--------------------+--------------------+---------------+
+| trg_marks_check    | INSERT             | BEFORE        |
+| trg_marks_update   | UPDATE             | AFTER         |
+| trg_student_delete | DELETE             | AFTER         |
++--------------------+--------------------+---------------+
+3 rows in set (0.001 sec)
+
+mysql> DROP TRIGGER trg_student_delete;
+Query OK, 0 rows affected (0.004 sec)
+
+mysql> SELECT TRIGGER_NAME, EVENT_MANIPULATION, ACTION_TIMING FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = 'lab9_college';
++------------------+--------------------+---------------+
+| TRIGGER_NAME     | EVENT_MANIPULATION | ACTION_TIMING |
++------------------+--------------------+---------------+
+| trg_marks_check  | INSERT             | BEFORE        |
+| trg_marks_update | UPDATE             | AFTER         |
++------------------+--------------------+---------------+
+2 rows in set (0.001 sec)

@@ -1,0 +1,304 @@
+\chapter{Experiment 8: Binary Search Tree ADT using a linked list}\label{exp:ds8}
+
+\section*{Aim and problem}
+\textbf{Aim:} Implement the Binary Search Tree (BST) ADT using a linked list (nodes with
+pointers). Show insert, search, delete (leaf, one child, two children), the three traversals,
+and minimum and maximum.
+
+\textbf{Case study (lab manual):} Climate Intelligence for Heatwave Monitoring. In our program
+each key is a temperature reading in $^\circ$C. Keeping the readings in a BST means we can find
+a reading, or the hottest and coldest one, without scanning every record.
+
+%======================================================================
+\section{Basic concepts}
+
+\subsection{What a BST is}
+Think of the index of a dictionary. You open the middle, see that your word comes earlier, and
+ignore the whole second half. A BST gives the same ``ignore half'' behaviour for a set of keys
+that keeps changing.
+
+\begin{definition}{Binary Search Tree}
+A \textbf{binary tree} is a tree in which every node has at most two children, called left and
+right. A \textbf{binary search tree} is a binary tree in which, for every node:
+(1) all keys in its left subtree are \emph{smaller} than the node's key,
+(2) all keys in its right subtree are \emph{greater} than the node's key,
+(3) the left and right subtrees are themselves BSTs.
+\end{definition}
+
+The tree we use in this whole chapter is built by inserting, in this order:
+\[ 50,\ 30,\ 70,\ 20,\ 40,\ 60,\ 80,\ 65 \]
+\begin{center}
+\begin{forest} bst
+[50 [30 [20][40]] [70 [60 [,nil][65]] [80]]]
+\end{forest}
+\end{center}
+The root is 50 because it came first. Every later key walks down from the root: smaller goes
+left, larger goes right, until an empty place is found.
+
+\subsection{Node structure (linked list representation)}
+Each node stores a key and two pointers. An empty child is \texttt{NULL}.
+\begin{center}
+\begin{tikzpicture}[b/.style={draw,minimum width=1.2cm,minimum height=0.7cm,font=\small}]
+\node[b] (l) at (0,0) {left};
+\node[b,fill=blue!12] (k) at (1.2,0) {key};
+\node[b] (r) at (2.4,0) {right};
+\node[font=\small,anchor=west] at (3.3,0) {\texttt{struct Node \{ int key; struct Node *left, *right; \};}};
+\end{tikzpicture}
+\end{center}
+The pointer \texttt{root} points to the top node. An empty tree has \texttt{root = NULL}.
+
+\subsection{Operations and their cost}
+Let $h$ be the height of the tree. Each operation walks down one path, so it costs $O(h)$.
+For a balanced tree $h \approx \log_2 n$. For a tree built from sorted keys the tree becomes a
+chain and $h = n$.
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{>{\ttfamily}l X l}
+\toprule
+\textrm{\textbf{Operation}} & \textbf{What it does} & \textbf{Time} \\
+\midrule
+insert(k) & Add key k as a new leaf in the right place & $O(h)$ \\
+search(k) & Walk down from the root, left or right at each node & $O(h)$ \\
+delete(k) & Remove key k and keep the BST property & $O(h)$ \\
+min / max & Go left (right) as far as possible & $O(h)$ \\
+traversals & Visit every node once & $O(n)$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Traversals}
+Visiting all nodes can be done in three standard orders. ``Root'' means the current node, and
+the rule is applied again at every subtree.
+\begin{center}
+\small
+\begin{tabular}{l l l}
+\toprule
+\textbf{Traversal} & \textbf{Order} & \textbf{Our tree} \\
+\midrule
+Inorder & Left, Root, Right & 20 30 40 50 60 65 70 80 \\
+Preorder & Root, Left, Right & 50 30 20 40 70 60 65 80 \\
+Postorder & Left, Right, Root & 20 40 30 65 60 80 70 50 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{keyidea}{Inorder of a BST is sorted}
+Because left $<$ root $<$ right at every node, the inorder traversal of a BST always prints the
+keys in increasing order. Preorder is used to copy a tree, postorder to delete a tree.
+\end{keyidea}
+
+\subsection{Minimum, maximum and inorder successor}
+The minimum is the leftmost node (keep going left). The maximum is the rightmost node. The
+\textbf{inorder successor} of a node is the next key in inorder, which is the smallest key in
+its right subtree (go right once, then left as far as possible). For 50 in our tree the right
+subtree is rooted at 70, going left gives 60, so the successor of 50 is 60.
+
+\subsection{Deleting a node: three cases}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Leaf:} just remove it (the parent pointer becomes \texttt{NULL}).
+\item \textbf{One child:} the parent skips the node and points to its only child.
+\item \textbf{Two children:} find the inorder successor (minimum of the right subtree), copy its
+key into the node, then delete the successor from the right subtree. The successor never has a
+left child, so that second delete is case 1 or 2. (The inorder predecessor, the maximum of the
+left subtree, works equally well.)
+\end{enumerate}
+
+\textbf{Case 1, delete 20 (leaf).} Node 20 is simply removed. Now 30 has only a right child.
+\begin{center}
+\begin{forest} bst
+[50 [30 [20,crit][40]] [70 [60 [,nil][65]] [80]]]
+\end{forest}
+\ $\Rightarrow$\ 
+\begin{forest} bst
+[50 [30 [,nil][40]] [70 [60 [,nil][65]] [80]]]
+\end{forest}
+\end{center}
+
+\textbf{Case 2, delete 30 (one child, 40).} The parent 50 now points directly to 40.
+\begin{center}
+\begin{forest} bst
+[50 [30,crit [,nil][40]] [70 [60 [,nil][65]] [80]]]
+\end{forest}
+\ $\Rightarrow$\ 
+\begin{forest} bst
+[50 [40,new] [70 [60 [,nil][65]] [80]]]
+\end{forest}
+\end{center}
+
+\textbf{Case 3, delete 50 (two children).} The inorder successor is 60 (the leftmost node of the
+right subtree). We copy 60 into the root, then remove the old node 60, which has one child 65,
+so 65 takes its place.
+\begin{center}
+\begin{forest} bst
+[50,crit [40] [70 [60,new [,nil][65]] [80]]]
+\end{forest}
+\ $\Rightarrow$\ 
+\begin{forest} bst
+[60,new [40] [70 [65] [80]]]
+\end{forest}
+\end{center}
+
+\begin{note}{Duplicates}
+A BST normally holds distinct keys. Our program prints a message and ignores a key that is
+already present. Some books allow duplicates by always sending them to one side.
+\end{note}
+
+\begin{mistake}{Forgetting to reconnect the parent}
+Freeing the deleted node is not enough. The parent's \texttt{left} or \texttt{right} pointer must
+be updated, otherwise it points to freed memory. The recursive \texttt{delete} returns the new
+subtree root and the caller stores it, which does this automatically.
+\end{mistake}
+
+%======================================================================
+\section{Algorithm (lab manual)}
+
+\begin{algorithm}[H]
+\caption{INSERT(NODE, KEY)}
+\begin{algorithmic}[1]
+\If{NODE = NULL} \State create a new node with KEY; \Return it
+\ElsIf{KEY $<$ NODE.key} \State NODE.left $\gets$ INSERT(NODE.left, KEY)
+\ElsIf{KEY $>$ NODE.key} \State NODE.right $\gets$ INSERT(NODE.right, KEY)
+\Else \State Print ``already present''
+\EndIf
+\State \Return NODE
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{SEARCH(NODE, KEY)}
+\begin{algorithmic}[1]
+\While{NODE $\neq$ NULL \textbf{and} NODE.key $\neq$ KEY}
+  \If{KEY $<$ NODE.key} \State NODE $\gets$ NODE.left
+  \Else \State NODE $\gets$ NODE.right
+  \EndIf
+\EndWhile
+\State \Return NODE \Comment{NULL means not found}
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{DELETE(NODE, KEY)}
+\begin{algorithmic}[1]
+\If{NODE = NULL} \State Print ``not found''; \Return NULL
+\EndIf
+\If{KEY $<$ NODE.key} \State NODE.left $\gets$ DELETE(NODE.left, KEY)
+\ElsIf{KEY $>$ NODE.key} \State NODE.right $\gets$ DELETE(NODE.right, KEY)
+\Else \Comment{this is the node to delete}
+  \If{NODE has no child} \State free NODE; \Return NULL
+  \ElsIf{NODE has one child} \State C $\gets$ that child; free NODE; \Return C
+  \Else
+    \State S $\gets$ minimum node of NODE.right \Comment{inorder successor}
+    \State NODE.key $\gets$ S.key
+    \State NODE.right $\gets$ DELETE(NODE.right, S.key)
+  \EndIf
+\EndIf
+\State \Return NODE
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{INORDER(NODE):} if NODE $\neq$ NULL, then INORDER(NODE.left), print NODE.key,
+INORDER(NODE.right).
+Preorder prints the key first, postorder prints it last. \textbf{MIN:} go left until
+\texttt{left = NULL}. \textbf{MAX:} go right until \texttt{right = NULL}.
+
+%======================================================================
+\section{Dry run}
+Insert 50, 30, 70, 20, 40, 60, 80, 65 into an empty tree.
+\begin{center}
+\small
+\begin{tabular}{l l l}
+\toprule
+\textbf{Key} & \textbf{Path from the root} & \textbf{Placed as} \\
+\midrule
+50 & tree empty & root \\
+30 & $30<50$, left is empty & left child of 50 \\
+70 & $70>50$, right is empty & right child of 50 \\
+20 & $20<50$, $20<30$, left is empty & left child of 30 \\
+40 & $40<50$, $40>30$, right is empty & right child of 30 \\
+60 & $60>50$, $60<70$, left is empty & left child of 70 \\
+80 & $80>50$, $80>70$, right is empty & right child of 70 \\
+65 & $65>50$, $65<70$, $65>60$, right is empty & right child of 60 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Search 65: 50 (go right), 70 (go left), 60 (go right), 65 found, 4 comparisons. Search 99: 50, 70,
+80, then right of 80 is empty, not found.
+
+Deletes, one after the other (traversals match the program output):
+\begingroup\footnotesize
+\begin{center}
+\small
+\begin{tabular}{l l l l}
+\toprule
+\textbf{Delete} & \textbf{Case} & \textbf{Inorder} & \textbf{Preorder} \\
+\midrule
+20 & leaf & 30 40 50 60 65 70 80 & 50 30 40 70 60 65 80 \\
+30 & one child (40) & 40 50 60 65 70 80 & 50 40 70 60 65 80 \\
+50 & two children, successor 60 & 40 60 65 70 80 & 60 40 70 65 80 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\endgroup
+
+%======================================================================
+\section{Program}
+File: \texttt{Solutions/DS/exp08/bst.c}. Compile and run:
+\texttt{gcc bst.c -o bst} then \texttt{./bst}. The recursive \texttt{delete} returns the new root of
+each subtree. Option 6 prints the tree sideways (root at the left, right subtree on top) so you
+can compare it with the drawings above.
+\lstinputlisting[style=cstyle]{../../Solutions/DS/exp08/bst.c}
+
+%======================================================================
+\section{Output}
+Screenshots of real runs. In the sideways tree, read each row as a node and its depth as the
+indent.
+\shot{exp08/screenshots/1-insert-traverse.png}{Insert the eight keys, a duplicate is rejected, sideways tree and the three traversals}
+\shot{exp08/screenshots/2-search-minmax.png}{Search found and not found, minimum and maximum, delete of a missing key}
+\shot{exp08/screenshots/3-delete-leaf-one-child.png}{Delete 20 (leaf) and 30 (one child), traversals after each}
+\shot{exp08/screenshots/4-delete-two-children.png}{Delete 20, 30 and then 50 (two children, successor 60), final tree}
+
+%======================================================================
+\section{Viva questions}
+\begin{enumerate}[leftmargin=*,itemsep=0.6em]
+\vq{What is a binary search tree?}
+{A binary tree in which every node's left subtree has smaller keys, its right subtree has larger
+keys, and both subtrees are BSTs too.}
+\vq{What does the inorder traversal of a BST give?}
+{The keys in sorted (increasing) order.}
+\vq{What are the time complexities of search, insert and delete?}
+{$O(h)$ where $h$ is the height. $O(\log n)$ for a balanced tree, $O(n)$ in the worst case when
+the tree is a chain.}
+\vq{When does a BST become a chain (skewed)? How is it avoided?}
+{When keys are inserted in sorted or reverse sorted order. Self balancing trees such as AVL and
+red-black trees avoid it by rotations.}
+\vq{Where is a new key inserted in a BST?}
+{Always as a new leaf. We search for the key and attach it where the search falls off the tree.}
+\vq{Explain the three cases of deletion.}
+{Leaf: remove it. One child: replace the node by its child. Two children: copy the inorder
+successor (or predecessor) into the node and delete that successor.}
+\vq{What is the inorder successor? Why is it used?}
+{It is the next larger key, the minimum of the right subtree. Putting it in place of the deleted
+node keeps every left key smaller and every right key larger.}
+\vq{Can the inorder predecessor be used instead?}
+{Yes. It is the maximum of the left subtree and it keeps the BST property equally well.}
+\vq{How do you find the minimum and the maximum?}
+{Minimum: follow left pointers until \texttt{left} is NULL. Maximum: follow right pointers until
+\texttt{right} is NULL.}
+\vq{What are the uses of preorder, inorder and postorder?}
+{Inorder gives sorted output. Preorder is used to copy a tree or write it to a file. Postorder
+is used to delete a tree (children before parent) and to evaluate expression trees.}
+\vq{What is the difference between a binary tree and a binary search tree?}
+{A binary tree only limits each node to two children. A BST also orders the keys (left $<$ root
+$<$ right), which makes searching fast.}
+\vq{What happens when you insert a duplicate key?}
+{In our program it is rejected with a message. Other designs keep a count in the node or always
+put duplicates in the right subtree.}
+\end{enumerate}
+
+%======================================================================
+\section{Conclusion (sample)}
+We implemented a Binary Search Tree using nodes linked by left and right pointers and stored
+temperature readings in it. Insert and search walk one path from the root, so they take $O(h)$
+time. We handled all three delete cases, leaf, one child and two children (using the inorder
+successor), and checked the tree after each delete with the three traversals. The inorder
+traversal always came out sorted, which confirms the BST property. The weak point is an
+unbalanced tree, where the height grows to $n$ and operations slow down to $O(n)$.

@@ -1,0 +1,49 @@
+$ ./circular_queue
+Circular Observation Queue (array size 4)
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 1
+Station name: Mumbai
+Temperature (C): 40
+Observation added at index 0: Mumbai - 40 C
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 1
+Station name: Pune
+Temperature (C): 38
+Observation added at index 1: Pune - 38 C
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 2
+Observation processed from index 0: Mumbai - 40 C
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 2
+Observation processed from index 1: Pune - 38 C
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 4
+Queue is empty
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 2
+Queue Underflow! No observations to process
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 3
+Queue is empty
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 1
+Station name: Nagpur
+Temperature (C): 45
+Observation added at index 0: Nagpur - 45 C
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 4
+front = 0, rear = 0
+  [0] Nagpur - 45 C   <- FRONT   <- REAR
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 5
+Exiting

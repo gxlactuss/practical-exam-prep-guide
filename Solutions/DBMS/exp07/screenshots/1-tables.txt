@@ -1,0 +1,25 @@
+mysql> SELECT * FROM Employee;
++-------+--------------+------------+----------+------+
+| EmpID | EmpName      | Department | Salary   | Age  |
++-------+--------------+------------+----------+------+
+|     1 | Amit Sharma  | IT         | 75000.00 |   34 |
+|     2 | Neha Joshi   | IT         | 62000.00 |   29 |
+|     3 | Rahul Verma  | HR         | 45000.00 |   41 |
+|     4 | Priya Nair   | HR         | 38000.00 |   27 |
+|     5 | Sandeep Rao  | Sales      | 52000.00 |   33 |
+|     6 | Kavita Patil | Sales      | 58000.00 |   38 |
+|     7 | Rohan Mehta  | IT         | 48000.00 |   25 |
+|     8 | Anita Desai  | HR         | 51000.00 |   36 |
++-------+--------------+------------+----------+------+
+8 rows in set (0.000 sec)
+
+mysql> SELECT * FROM Department;
++----------+
+| DeptName |
++----------+
+| Finance  |
+| HR       |
+| IT       |
+| Sales    |
++----------+
+4 rows in set (0.000 sec)

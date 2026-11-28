@@ -1,0 +1,25 @@
+mysql> SELECT EmpID, EmpName, DeptName
+    -> FROM Employee JOIN Department USING (DeptID);
++-------+--------------+------------+
+| EmpID | EmpName      | DeptName   |
++-------+--------------+------------+
+|     1 | Amit Sharma  | Computer   |
+|     2 | Neha Joshi   | Computer   |
+|     3 | Rahul Verma  | Mechanical |
+|     6 | Kavita Patil | Mechanical |
+|     4 | Priya Nair   | HR         |
++-------+--------------+------------+
+5 rows in set (0.000 sec)
+
+mysql> SELECT EmpID, EmpName, DeptID, DeptName
+    -> FROM Employee NATURAL JOIN Department;
++-------+--------------+--------+------------+
+| EmpID | EmpName      | DeptID | DeptName   |
++-------+--------------+--------+------------+
+|     1 | Amit Sharma  |     10 | Computer   |
+|     2 | Neha Joshi   |     10 | Computer   |
+|     3 | Rahul Verma  |     20 | Mechanical |
+|     6 | Kavita Patil |     20 | Mechanical |
+|     4 | Priya Nair   |     30 | HR         |
++-------+--------------+--------+------------+
+5 rows in set (0.000 sec)

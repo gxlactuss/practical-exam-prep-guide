@@ -1,0 +1,36 @@
+mysql> SELECT COUNT(*) AS emp_rows FROM Employee;
++----------+
+| emp_rows |
++----------+
+|        6 |
++----------+
+1 row in set (0.000 sec)
+
+mysql> SELECT COUNT(*) AS dept_rows FROM Department;
++-----------+
+| dept_rows |
++-----------+
+|         4 |
++-----------+
+1 row in set (0.000 sec)
+
+mysql> SELECT COUNT(*) AS cross_rows FROM Employee CROSS JOIN Department;
++------------+
+| cross_rows |
++------------+
+|         24 |
++------------+
+1 row in set (0.000 sec)
+
+mysql> SELECT E.EmpName, D.DeptName
+    -> FROM Employee E CROSS JOIN Department D
+    -> WHERE E.EmpID = 1;
++-------------+------------+
+| EmpName     | DeptName   |
++-------------+------------+
+| Amit Sharma | Computer   |
+| Amit Sharma | Mechanical |
+| Amit Sharma | HR         |
+| Amit Sharma | Finance    |
++-------------+------------+
+4 rows in set (0.000 sec)

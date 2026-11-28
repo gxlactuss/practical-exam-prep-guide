@@ -1,0 +1,26 @@
+mysql> SELECT E1.EmpID, E1.EmpName, E1.Department, E1.Salary
+    -> FROM Employee E1
+    -> WHERE E1.Salary > (SELECT AVG(E2.Salary)
+    ->                    FROM Employee E2
+    ->                    WHERE E2.Department = E1.Department);
++-------+--------------+------------+----------+
+| EmpID | EmpName      | Department | Salary   |
++-------+--------------+------------+----------+
+|     1 | Amit Sharma  | IT         | 75000.00 |
+|     2 | Neha Joshi   | IT         | 62000.00 |
+|     3 | Rahul Verma  | HR         | 45000.00 |
+|     6 | Kavita Patil | Sales      | 58000.00 |
+|     8 | Anita Desai  | HR         | 51000.00 |
++-------+--------------+------------+----------+
+5 rows in set (0.000 sec)
+
+mysql> SELECT Department, ROUND(AVG(Salary), 2) AS dept_avg
+    -> FROM Employee GROUP BY Department;
++------------+----------+
+| Department | dept_avg |
++------------+----------+
+| IT         | 61666.67 |
+| HR         | 44666.67 |
+| Sales      | 55000.00 |
++------------+----------+
+3 rows in set (0.000 sec)

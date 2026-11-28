@@ -1,0 +1,225 @@
+\chapter{Experiment 4: Linear Queue ADT using an array}\label{exp:ds4}
+
+\section*{Aim and problem}
+\textbf{Aim:} Implement Linear Queue ADT using an array.
+
+\textbf{Case study (lab manual):} Climate Intelligence for Heatwave Monitoring. Automated
+Weather Stations (AWS) send weather observations one after another, and they must be processed
+in the same order in which they arrive. Store the observations in a linear queue and show
+\texttt{enqueue}, \texttt{dequeue}, \texttt{display} and \texttt{peek}. Example observations:
+Mumbai 40$^\circ$C, Pune 38$^\circ$C, Nagpur 45$^\circ$C, Nashik 39$^\circ$C.
+
+%======================================================================
+\section{Basic concepts}
+
+\subsection{What a queue is}
+Think of the line at the college canteen counter. A new student joins at the back, and the
+student at the front is served first. Nobody enters in the middle and nobody leaves from the
+middle. The one who came first leaves first.
+
+\begin{definition}{Queue}
+A \textbf{queue} is a linear data structure in which insertion happens at one end, called the
+\textbf{rear}, and deletion happens at the other end, called the \textbf{front}. It follows
+\textbf{FIFO} (First In, First Out).
+\end{definition}
+
+In the case study, the observation from Mumbai arrived first, so it must be processed first.
+That is FIFO.
+
+\subsection{Array representation}
+We keep these things:
+\begin{itemize}
+\item \texttt{QUEUE[MAX]}: a fixed size array that holds the elements.
+\item \texttt{FRONT}: index of the first element (the next one to be removed).
+\item \texttt{REAR}: index of the last element (the most recently added).
+\end{itemize}
+Both \texttt{FRONT} and \texttt{REAR} start at $-1$.
+\begin{itemize}
+\item \textbf{Empty:} \texttt{FRONT == -1}.
+\item \textbf{Full:} \texttt{REAR == MAX-1}.
+\item \textbf{First insertion:} FRONT and REAR both become 0.
+\item \textbf{Insertion:} REAR $\gets$ REAR + 1, then store.
+\item \textbf{Deletion:} read QUEUE[FRONT], then FRONT $\gets$ FRONT + 1.
+\item \textbf{Deleting the last element:} FRONT and REAR are reset to $-1$.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[c/.style={draw,minimum width=1.9cm,minimum height=0.7cm,font=\small}]
+\foreach \i/\v in {0/Mumbai 40,1/Pune 38,2/Nagpur 45,3/Nashik 39} \node[c,fill=blue!12] (a\i) at (\i*1.9,0) {\v};
+\node[c] (a4) at (7.6,0) {};
+\foreach \i in {0,...,4} \node[font=\scriptsize] at (\i*1.9,-0.7) {[\i]};
+\node[font=\small] (f) at (0,1.2) {FRONT = 0};
+\draw[->] (f) -- (a0.north);
+\node[font=\small] (r) at (5.7,1.2) {REAR = 3};
+\draw[->] (r) -- (a3.north);
+\node[font=\small,anchor=west] at (7.0,1.2) {MAX = 5};
+\end{tikzpicture}
+\end{center}
+
+\subsection{Overflow and underflow}
+\begin{itemize}
+\item \textbf{Overflow}: enqueue when the queue is full (\texttt{REAR == MAX-1}).
+\item \textbf{Underflow}: dequeue (or peek) when the queue is empty (\texttt{FRONT == -1}).
+\end{itemize}
+
+\subsection{Drawback of the linear queue: wasted space}
+Dequeue only moves FRONT to the right. The freed cells on the left are never used again, because
+REAR can only move to the right as well. So the queue can say ``full'' while many cells at the
+start of the array are empty.
+
+\begin{center}
+\begin{tikzpicture}[c/.style={draw,minimum width=1.9cm,minimum height=0.7cm,font=\small}]
+\foreach \i in {0,1} \node[c,fill=gray!25,dashed] (a\i) at (\i*1.9,0) {};
+\foreach \i/\v in {2/Nagpur 45,3/Nashik 39,4/Jalgaon 46} \node[c,fill=blue!12] (a\i) at (\i*1.9,0) {\v};
+\foreach \i in {0,...,4} \node[font=\scriptsize] at (\i*1.9,-0.7) {[\i]};
+\node[font=\small] (f) at (3.8,1.2) {FRONT = 2};
+\draw[->] (f) -- (a2.north);
+\node[font=\small] (r) at (7.6,1.2) {REAR = 4};
+\draw[->] (r) -- (a4.north);
+\end{tikzpicture}
+\end{center}
+
+Cells 0 and 1 are free (grey, dashed), yet \texttt{REAR == MAX-1}, so the next enqueue gives
+overflow. Screenshot 3 shows this with real output. Two fixes exist: shift all elements left
+after every dequeue (slow, $O(n)$), or use a \textbf{circular queue} (Experiment~\ref{exp:ds5}).
+
+\subsection{Stack vs queue}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X X}
+\toprule
+ & \textbf{Stack} & \textbf{Queue} \\
+\midrule
+Principle & LIFO (last in, first out) & FIFO (first in, first out) \\
+Ends used & One end (top) & Two ends (front and rear) \\
+Insert & push, at top & enqueue, at rear \\
+Remove & pop, from top & dequeue, from front \\
+Pointers & TOP & FRONT and REAR \\
+Empty / full & TOP $=-1$ / TOP $=$ MAX$-1$ & FRONT $=-1$ / REAR $=$ MAX$-1$ \\
+Real life & Pile of plates, undo & Ticket counter, printer queue \\
+Uses & Recursion, expression evaluation & CPU scheduling, BFS, buffers \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Applications of a queue}
+Printer job queue, CPU and disk scheduling, ticket and billing counters, keyboard buffer,
+breadth first search (Experiment 9), and, in this case study, processing sensor readings in
+arrival order.
+
+%======================================================================
+\section{Algorithm (lab manual)}
+The manual leaves this part blank. The algorithm below follows its theory points.
+
+\begin{algorithm}[H]
+\caption{ENQUEUE(QUEUE, FRONT, REAR, MAX, ITEM)}
+\begin{algorithmic}[1]
+\If{REAR = MAX $-$ 1} \State Print ``Overflow'' \Comment{queue is full}
+\Else
+  \If{FRONT = $-1$} \State FRONT $\gets$ 0 \EndIf \Comment{first element}
+  \State REAR $\gets$ REAR + 1
+  \State QUEUE[REAR] $\gets$ ITEM
+  \State Print ITEM ``inserted''
+\EndIf
+\State Exit
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{DEQUEUE(QUEUE, FRONT, REAR)}
+\begin{algorithmic}[1]
+\If{FRONT = $-1$} \State Print ``Underflow'' \Comment{queue is empty}
+\Else
+  \State ITEM $\gets$ QUEUE[FRONT]
+  \If{FRONT = REAR} \State FRONT $\gets -1$; REAR $\gets -1$ \Comment{last element}
+  \Else \State FRONT $\gets$ FRONT + 1
+  \EndIf
+  \State Print ITEM ``deleted''
+\EndIf
+\State Exit
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{PEEK:} if FRONT = $-1$ print ``Queue is empty'', else print QUEUE[FRONT] (nothing changes).\\
+\textbf{DISPLAY:} if FRONT = $-1$ print ``Queue is empty'', else for $i$ = FRONT to REAR print QUEUE[$i$].
+
+%======================================================================
+\section{Dry run}
+MAX = 5. Observations are written as \textit{station temp}.
+\begin{center}
+\small
+\begin{tabular}{l c c p{4.3cm} p{3.8cm}}
+\toprule
+\textbf{Operation} & \textbf{FRONT} & \textbf{REAR} & \textbf{Queue} & \textbf{Message} \\
+\midrule
+start & $-1$ & $-1$ & (empty) & \\
+enqueue(Mumbai 40) & 0 & 0 & Mumbai & added \\
+enqueue(Pune 38) & 0 & 1 & Mumbai, Pune & added \\
+enqueue(Nagpur 45) & 0 & 2 & Mumbai, Pune, Nagpur & added \\
+enqueue(Nashik 39) & 0 & 3 & \dots, Nashik & added \\
+enqueue(Jalgaon 46) & 0 & 4 & \dots, Jalgaon & added (full) \\
+dequeue() & 1 & 4 & Pune, \dots, Jalgaon & Mumbai processed \\
+dequeue() & 2 & 4 & Nagpur, Nashik, Jalgaon & Pune processed \\
+enqueue(Akola 44) & 2 & 4 & unchanged & Overflow (cells 0, 1 free) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%======================================================================
+\section{Program}
+File: \texttt{Solutions/DS/exp04/linear\_queue.c}. Compile and run:
+\texttt{gcc linear\_queue.c -o lq} then \texttt{./lq}. MAX is 5 so overflow is easy to show.
+\lstinputlisting[style=cstyle]{../../Solutions/DS/exp04/linear_queue.c}
+
+%======================================================================
+\section{Output}
+Screenshots of real runs (inputs typed after each prompt).
+\shot{exp04/screenshots/1-enqueue-display-peek.png}{Enqueue the four observations, display (FRONT and REAR marked), then peek}
+\shot{exp04/screenshots/2-dequeue-underflow.png}{Dequeue in arrival order until the queue is empty; one more dequeue gives underflow}
+\shot{exp04/screenshots/3-wasted-space.png}{Drawback: after two dequeues cells 0 and 1 are free, but enqueue still gives overflow}
+
+%======================================================================
+\section{Viva questions}
+\begin{enumerate}[leftmargin=*,itemsep=0.6em]
+\vq{What is a queue? Which principle does it follow?}
+{A linear data structure where insertion is at the rear and deletion is at the front. It follows
+FIFO: first in, first out.}
+\vq{Why are FRONT and REAR initialised to $-1$?}
+{Array indices start at 0, so $-1$ is a value that is not a valid index. It means the queue is
+empty. The first enqueue sets FRONT and REAR to 0.}
+\vq{What are the conditions for empty and full in a linear queue?}
+{Empty: \texttt{FRONT == -1}. Full: \texttt{REAR == MAX-1}.}
+\vq{What are overflow and underflow?}
+{Overflow: enqueue when the queue is full. Underflow: dequeue or peek when the queue is empty.}
+\vq{What is the main drawback of a linear queue?}
+{Wasted space. Dequeue moves FRONT right and the freed cells are never reused, so the queue
+reports full (\texttt{REAR == MAX-1}) even when cells at the start are empty.}
+\vq{How can that drawback be removed?}
+{Use a circular queue, where REAR wraps around to index 0 using modulo MAX. Another way is to
+shift all elements left after each dequeue, but that costs $O(n)$.}
+\vq{What is the time complexity of enqueue and dequeue?}
+{$O(1)$ for both, since only one pointer changes and one cell is accessed. Display is $O(n)$.}
+\vq{Difference between a stack and a queue?}
+{A stack is LIFO and works at one end (top). A queue is FIFO and works at two ends (rear for
+insert, front for delete).}
+\vq{What is the difference between dequeue and peek?}
+{Dequeue removes the front element and moves FRONT. Peek only reads the front element and changes
+nothing.}
+\vq{What happens when the last element is dequeued?}
+{FRONT and REAR are reset to $-1$ so the queue is empty again and the array can be used from
+index 0.}
+\vq{Where are queues used?}
+{Printer spooling, CPU scheduling, ticket counters, keyboard buffer, BFS of a graph, and
+processing sensor data in arrival order.}
+\vq{What other types of queue exist?}
+{Circular queue, double ended queue (deque) and priority queue.}
+\end{enumerate}
+
+%======================================================================
+\section{Conclusion (sample)}
+We implemented a linear queue using an array with FRONT and REAR pointers, both starting at $-1$.
+Weather observations were enqueued at the rear and dequeued from the front, so they were
+processed in arrival order (FIFO). Overflow (REAR = MAX$-$1) and underflow (FRONT = $-1$) were
+checked before every operation. Enqueue and dequeue take $O(1)$ time. The run also showed the
+main weakness of the linear queue: freed cells at the front cannot be reused, so the queue can be
+full while space is still free. A circular queue solves this.

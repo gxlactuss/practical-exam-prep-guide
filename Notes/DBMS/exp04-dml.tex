@@ -1,0 +1,244 @@
+\chapter{Experiment 4: DML commands}\label{exp:db4}
+
+\section*{Aim and objective}
+\textbf{Aim:} Apply Data Manipulation Language (DML) commands for the specified system.
+
+\textbf{Objective:} Insert, retrieve, update and delete records using INSERT, SELECT, UPDATE and
+DELETE.
+
+\textbf{Case study:} the college database of Experiment 3. \texttt{Department} has DeptID, DeptName
+and Location. \texttt{Student} has StudentID, StudentName, Email, Phone, Age, Status and DeptID. For
+the journal, the manual asks you to run DML on the tables of your own ER case study.
+
+%======================================================================
+\section{Basic concepts}
+
+\subsection{What is DML?}
+In Experiment 3 we built the empty tables (the structure). Now we put data in, change it, remove it
+and read it back. Think of the table as a register: DDL draws the ruled columns, DML writes,
+corrects, strikes out and reads the entries.
+
+\begin{definition}{DML}
+\textbf{Data Manipulation Language} is the set of SQL commands that work on the \emph{rows} (data)
+of a table, not on its structure: INSERT, UPDATE, DELETE and SELECT.
+\end{definition}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+\textbf{Command} & \textbf{Purpose} \\
+\midrule
+INSERT & Add new rows \\
+SELECT & Read rows (some books list it under DQL, the manual lists it under DML) \\
+UPDATE & Change values in existing rows \\
+DELETE & Remove rows \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{DML vs DDL}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X X}
+\toprule
+ & \textbf{DML} & \textbf{DDL} \\
+\midrule
+Works on & Rows (data) & Structure (tables, columns) \\
+Commands & INSERT, UPDATE, DELETE, SELECT & CREATE, ALTER, DROP, TRUNCATE \\
+Commit & Not auto-committed inside a transaction, can be rolled back & Auto-committed, cannot be rolled back \\
+WHERE clause & Yes & No \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{INSERT}
+\begin{sql}
+-- all columns, in table order
+INSERT INTO Department VALUES (101, 'Computer Engineering', 'Main Campus');
+-- several rows in one statement
+INSERT INTO Department VALUES (102, 'Information Technology', 'Main Campus'),
+                              (103, 'Electronics', 'North Campus');
+-- selected columns, the rest get DEFAULT or NULL
+INSERT INTO Student (StudentID, StudentName, Age, DeptID) VALUES (3, 'Rohan Patil', 20, 102);
+\end{sql}
+The values must match the column order of the table, so naming the columns is safer: the INSERT
+keeps working if someone adds a column later. Columns you leave out get their DEFAULT, or NULL if
+there is none (and fail if the column is NOT NULL with no default).
+
+\subsection{SELECT}
+\texttt{SELECT columns FROM table [WHERE condition];} The columns picked are the \emph{projection},
+the WHERE condition picks rows (the \emph{selection}). \texttt{SELECT *} means all columns, fine for
+learning but avoid it in real programs.
+
+\subsection{UPDATE and DELETE}
+\begin{sql}
+UPDATE table_name SET col1 = value1, col2 = value2 WHERE condition;
+DELETE FROM table_name WHERE condition;
+\end{sql}
+\begin{itemize}
+\item Without WHERE, UPDATE changes \emph{every} row and DELETE removes \emph{every} row. The table
+structure stays.
+\item The WHERE decides how many rows are affected: one row (primary key), a few rows (a department)
+or many.
+\item After an UPDATE, MySQL says \texttt{Rows matched: n  Changed: m}. A row that already has the new
+value is matched but not changed.
+\end{itemize}
+
+\begin{mistake}{Forgetting WHERE}
+\texttt{UPDATE Student SET Status = 'Inactive';} marks the whole college inactive.
+\texttt{DELETE FROM Student;} empties the table. Always write the WHERE first, and run the same
+condition as a SELECT before you UPDATE or DELETE.
+\end{mistake}
+
+\subsection{Safe update mode}
+The mysql client can refuse dangerous statements. After \texttt{SET SQL\_SAFE\_UPDATES = 1;} an UPDATE
+or DELETE is rejected (error 1175) unless its WHERE uses a key column (such as the primary key) or it
+has a LIMIT. MySQL Workbench turns this on by default, which is why students meet error 1175. Switch
+it off with \texttt{SET SQL\_SAFE\_UPDATES = 0;}.
+
+\subsection{Commit and rollback (autocommit)}
+MySQL runs with \emph{autocommit} on: each DML statement is saved permanently as soon as it
+finishes, so a mistaken DELETE cannot be undone. To get an undo, open a transaction with
+\texttt{START TRANSACTION;}, run the statements, then \texttt{COMMIT;} to keep them or
+\texttt{ROLLBACK;} to cancel them. This is covered fully in Experiment 8. It works because the tables
+use the InnoDB engine (the default).
+
+\subsection{Effect of the foreign key on DML}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+\textbf{Statement} & \textbf{Rule} \\
+\midrule
+INSERT or UPDATE a Student & DeptID must exist in Department (or be NULL), else error 1452 \\
+DELETE or UPDATE a Department & Rejected while students still refer to it, else error 1451 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+So insert parents first (Department, then Student) and delete children first. \texttt{ON DELETE
+CASCADE} would delete the students along with the department.
+
+\begin{keyidea}{DELETE is not DROP or TRUNCATE}
+DELETE removes rows (all of them if there is no WHERE) but keeps the table, and it can be rolled back
+inside a transaction. DROP removes the table itself and TRUNCATE empties it without a rollback (see
+Experiment 3).
+\end{keyidea}
+
+%======================================================================
+\section{Queries}
+File: \texttt{Solutions/DBMS/exp04/exp04.sql}. The database is \texttt{lab4\_college}. The two
+tables are created first (as in Experiment 3, with the extra Phone column), then each block below is
+one screenshot.
+
+\subsection{INSERT into Department}
+\begin{sql}
+INSERT INTO Department VALUES (101, 'Computer Engineering', 'Main Campus');
+INSERT INTO Department VALUES
+  (102, 'Information Technology', 'Main Campus'),
+  (103, 'Electronics', 'North Campus'),
+  (104, 'Mechanical Engineering', 'Main Campus');
+\end{sql}
+\shot{exp04/screenshots/1-insert-department.png}{Single row insert, then multi row insert (Records: 3). SELECT shows four departments}
+
+\subsection{INSERT into Student}
+Students 3 to 5 are inserted with a column list that leaves out Phone and Status. Phone becomes NULL
+and Status takes its DEFAULT 'Active'.
+\begin{sql}
+INSERT INTO Student (StudentID, StudentName, Email, Age, DeptID) VALUES
+  (3, 'Rohan Patil', 'rohan@kjsit.in', 20, 102), ...;
+\end{sql}
+\shot{exp04/screenshots/2-insert-student.png}{Insert with all columns, then with selected columns}
+
+\subsection{SELECT and SELECT with WHERE}
+\begin{sql}
+SELECT StudentName, Age FROM Student;
+SELECT * FROM Student WHERE Age > 19;
+SELECT StudentName, Email FROM Student WHERE DeptID = 101;
+\end{sql}
+\shot{exp04/screenshots/3-select.png}{Chosen columns, all columns with a condition, and a condition on DeptID}
+
+\subsection{UPDATE one row and several columns}
+\begin{sql}
+UPDATE Student SET Status = 'Inactive' WHERE StudentID = 3;
+UPDATE Student SET Email = 'amit.sharma@gmail.com', Phone = '9999999999' WHERE StudentID = 1;
+\end{sql}
+\shot{exp04/screenshots/4-update.png}{Each UPDATE is followed by a SELECT to verify the change}
+
+\subsection{UPDATE multiple rows}
+Department 102 has two students (Rohan is Inactive from the previous step, Sneha is already Active).
+The message \texttt{Rows matched: 2  Changed: 1} shows that two rows satisfied the WHERE but only
+one actually changed.
+\shot{exp04/screenshots/5-update-many.png}{All department 102 students set to Active}
+
+\subsection{DELETE with a condition}
+\shot{exp04/screenshots/6-delete.png}{Delete one student by key, then delete every Inactive student}
+
+\subsection{Safe update mode and foreign key errors}
+\begin{sql}
+SET SQL_SAFE_UPDATES = 1;
+UPDATE Student SET Age = Age + 1 WHERE StudentName = 'Amit Sharma';  -- error 1175, no key in WHERE
+DELETE FROM Department WHERE DeptID = 101;      -- error 1451, students refer to it
+INSERT INTO Student (StudentID, StudentName, DeptID) VALUES (9, 'Test', 999);  -- error 1452
+DELETE FROM Department WHERE DeptID = 104;      -- works, nobody refers to it
+\end{sql}
+\shot{exp04/screenshots/7-safe-and-fk.png}{Safe mode blocks a WHERE on a non-key column. The foreign key blocks deleting a used department and adding a student to a missing one}
+
+\subsection{DELETE without WHERE, and rollback}
+\begin{sql}
+START TRANSACTION;
+DELETE FROM Student;      -- 3 rows gone
+ROLLBACK;                 -- all 3 back
+DELETE FROM Student;      -- autocommit: gone for good
+\end{sql}
+\shot{exp04/screenshots/8-delete-all-rollback.png}{Inside a transaction the delete can be undone. Plain DELETE empties the table but DESC shows the structure is intact}
+
+\begin{examtip}{What to show in the journal}
+Run each command on your own case study tables and place a SELECT after every INSERT, UPDATE and
+DELETE. The examiner wants to see that the data really changed.
+\end{examtip}
+
+%======================================================================
+\section{Viva questions}
+\begin{enumerate}[leftmargin=*,itemsep=0.6em]
+\vq{What is DML? Name its commands.}
+{Data Manipulation Language: commands that work on the rows of a table. INSERT, UPDATE, DELETE and
+SELECT (the manual includes SELECT).}
+\vq{Difference between DDL and DML?}
+{DDL defines or changes structure (CREATE, ALTER, DROP) and is auto-committed. DML works on the data
+inside tables and, in a transaction, can be rolled back.}
+\vq{How do you insert a row in only some columns?}
+{Name the columns: \texttt{INSERT INTO Student (StudentID, StudentName) VALUES (6, 'Neha');}. The
+other columns get their DEFAULT or NULL.}
+\vq{How do you insert many rows in one statement?}
+{List several value groups separated by commas after VALUES, as in the Department example.}
+\vq{What happens if you run UPDATE or DELETE without WHERE?}
+{It affects every row of the table. DELETE keeps the table structure.}
+\vq{Difference between DELETE, TRUNCATE and DROP?}
+{DELETE removes chosen rows (with WHERE), is DML and can be rolled back. TRUNCATE removes all rows
+and cannot be rolled back. DROP removes the table itself.}
+\vq{How do you update several columns at once?}
+{Separate the assignments with commas in one SET: \texttt{SET Email = '...', Phone = '...'}.}
+\vq{What does ``Rows matched: 2 Changed: 1'' mean?}
+{Two rows satisfied the WHERE, but one of them already held the new value, so only one row changed.}
+\vq{Why does deleting a department fail while students belong to it?}
+{Because of the foreign key. Deleting the parent would leave students pointing to a department that
+does not exist (error 1451). Delete the students first, or use ON DELETE CASCADE.}
+\vq{What is autocommit? How can you undo a DELETE?}
+{With autocommit on, each statement is saved at once. To undo, start a transaction with START
+TRANSACTION, run the DELETE, then ROLLBACK instead of COMMIT.}
+\vq{What is safe update mode?}
+{A client setting (SQL\_SAFE\_UPDATES) that rejects UPDATE and DELETE statements whose WHERE does not
+use a key column, to prevent accidental changes to many rows (error 1175).}
+\vq{Does INSERT check constraints?}
+{Yes. Every INSERT and UPDATE is checked against PRIMARY KEY, NOT NULL, UNIQUE, CHECK and FOREIGN
+KEY rules, and the statement fails if one is broken.}
+\end{enumerate}
+
+%======================================================================
+\section{Conclusion (sample)}
+We used the DML commands on the Department and Student tables. We inserted single and multiple rows,
+with all columns and with selected columns, retrieved data with SELECT and WHERE, changed one or
+many rows and columns with UPDATE, and removed rows with DELETE. We saw that UPDATE and DELETE
+without WHERE act on the whole table, that the foreign key stops us from deleting a department that
+students still use, and that a transaction lets us roll back a mistaken change.

@@ -1,0 +1,36 @@
+mysql> SELECT CONCAT('[', TRIM('   Amit Sharma   '), ']') AS Trimmed, LENGTH('   Amit Sharma   ') AS Before_Len,
+    ->        LENGTH(TRIM('   Amit Sharma   ')) AS After_Len;
++---------------+------------+-----------+
+| Trimmed       | Before_Len | After_Len |
++---------------+------------+-----------+
+| [Amit Sharma] |         17 |        11 |
++---------------+------------+-----------+
+1 row in set (0.000 sec)
+
+mysql> SELECT StudentName, REPLACE(StudentName, 'Amit', 'Mr. Amit') AS Modified_Name
+    -> FROM Student WHERE StudentID <= 2;
++-------------+-----------------+
+| StudentName | Modified_Name   |
++-------------+-----------------+
+| Amit Sharma | Mr. Amit Sharma |
+| Aman Verma  | Aman Verma      |
++-------------+-----------------+
+2 rows in set (0.000 sec)
+
+mysql> SELECT LENGTH('café') AS Bytes, CHAR_LENGTH('café') AS Chars;
++-------+-------+
+| Bytes | Chars |
++-------+-------+
+|     5 |     4 |
++-------+-------+
+1 row in set (0.000 sec)
+
+mysql> SELECT INSTR('Amit Sharma', 'Sh') AS Position, LPAD(StudentID, 4, '0') AS Roll
+    -> FROM Student WHERE StudentID <= 2;
++----------+------+
+| Position | Roll |
++----------+------+
+|        6 | 0001 |
+|        6 | 0002 |
++----------+------+
+2 rows in set (0.000 sec)

@@ -1,0 +1,370 @@
+\chapter{Experiment 6: Singly Linked List}\label{exp:ds6}
+
+\section*{Aim and problem}
+\textbf{Aim:} Implement a Singly Linked List.
+
+\textbf{Case study (lab manual):} Climate Intelligence for Heatwave Monitoring. Automated
+Weather Stations (AWS) keep sending observations, each with a \textbf{Station ID} and a
+\textbf{Temperature}. New observations arrive all the time, so the number of records is not known
+in advance. Store the weather records dynamically in a singly linked list and show insertion and
+display (this guide also covers deletion, search and count).
+
+\tikzset{
+  sn/.style={rectangle split,rectangle split parts=2,rectangle split horizontal,draw,
+    font=\small,inner sep=3pt},
+  sa/.style={-{Stealth[length=2mm]},semithick},
+  snull/.style={font=\small\ttfamily},
+  slab/.style={font=\scriptsize\ttfamily},
+}
+
+%======================================================================
+\section{Basic concepts}
+
+\subsection{Why not just use an array?}
+An array needs its size fixed in advance and keeps all elements side by side in memory. If we
+declare room for 100 records and 101 arrive, we are stuck. If only 10 arrive, 90 cells are wasted.
+Inserting in the middle also means shifting every later element by one place.
+
+A \textbf{linked list} fixes both problems. Think of a treasure hunt: each clue card holds
+some information and also tells you where the next card is hidden. The cards can be anywhere, you
+only need to know where the first card is.
+
+\begin{definition}{Singly linked list}
+A \textbf{singly linked list} is a linear data structure made of \textbf{nodes}. Each node stores
+some data and one pointer, \texttt{next}, to the following node. A pointer called \texttt{head}
+holds the address of the first node. The \texttt{next} pointer of the last node is \texttt{NULL}.
+An empty list has \texttt{head == NULL}.
+\end{definition}
+
+\subsection{Structure of a node}
+In the case study every node holds one weather record.
+\begin{lstlisting}[style=cstyle,numbers=none]
+struct Node {
+    int stationId;
+    int temp;
+    struct Node *next;   /* address of the next node */
+};
+\end{lstlisting}
+
+\begin{center}
+\begin{tikzpicture}[node distance=9mm]
+\node[snull] (h) at (0,0) {head};
+\node[sn] (a) at (1.6,0) {101\nodepart{two}\phantom{x}};
+\node[sn] (b) at (3.8,0) {102\nodepart{two}\phantom{x}};
+\node[sn] (c) at (6.0,0) {103\nodepart{two}\phantom{x}};
+\node[snull] (n) at (7.6,0) {NULL};
+\draw[sa] (h) -- (a.west);
+\draw[sa] (a.two) -- (b.west);
+\draw[sa] (b.two) -- (c.west);
+\draw[sa] (c.two) -- (n);
+\node[slab] at (1.6,-0.75) {38 C};
+\node[slab] at (3.8,-0.75) {41 C};
+\node[slab] at (6.0,-0.75) {44 C};
+\end{tikzpicture}
+\end{center}
+Left part of each box is the data (Station ID, temperature written below), right part is the
+\texttt{next} pointer.
+
+\subsection{Array vs singly linked list}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X X}
+\toprule
+ & \textbf{Array} & \textbf{Singly linked list} \\
+\midrule
+Size & Fixed in advance & Grows and shrinks at run time \\
+Memory layout & Contiguous & Anywhere, joined by pointers \\
+Access element $i$ & $O(1)$ by index & $O(n)$, walk from head \\
+Insert/delete at front & $O(n)$, shift elements & $O(1)$ \\
+Extra memory & None & One pointer per node \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Dynamic memory: malloc and free}
+Each node is created at run time with \texttt{malloc}, which returns the address of a block of
+heap memory (or \texttt{NULL} if memory is not available).
+\begin{lstlisting}[style=cstyle,numbers=none]
+struct Node *n = (struct Node *)malloc(sizeof(struct Node));
+\end{lstlisting}
+When a node is deleted, we must call \texttt{free(node)} to give that memory back. If we only
+unlink the node and forget \texttt{free}, the block stays reserved but nobody can reach it. This
+is a \textbf{memory leak}. A long running weather system that leaks a little on every deleted
+record would slowly run out of memory.
+
+\begin{mistake}{Using a node after free}
+Always unlink the node first (or save what you need from it), then \texttt{free} it. After
+\texttt{free(p)}, reading \texttt{p->next} is undefined behaviour. Also never lose the only
+pointer to the rest of the list: \texttt{head = NULL;} on a non-empty list leaks every node.
+\end{mistake}
+
+\subsection{Insertion}
+There are three cases. In every case, \textbf{link the new node to the rest first, then link the
+rest to the new node}. Doing it the other way loses the remaining list.
+
+\paragraph{1. Insert at the beginning.} Create the node, set \texttt{new->next = head}, then
+\texttt{head = new}.
+\begin{center}
+\begin{tikzpicture}
+\node[snull] (h) at (-1.0,1.5) {head};
+\node[sn] (n) at (2.4,1.5) {100\nodepart{two}\phantom{x}};
+\node[sn] (a) at (4.2,0) {101\nodepart{two}\phantom{x}};
+\node[sn] (b) at (6.4,0) {102\nodepart{two}\phantom{x}};
+\node[snull] (z) at (8.0,0) {NULL};
+\node[slab] at (2.4,2.05) {new};
+\draw[sa] (h) -- node[above,slab,pos=0.35]{2. head = new} (n.west);
+\draw[sa] (n.two) -- node[right,slab,pos=0.6]{1. new->next = head} (a.north west);
+\draw[sa] (a.two) -- (b.west);
+\draw[sa] (b.two) -- (z);
+\draw[sa,dashed,gray] (h.south) to[out=-80,in=180] (a.west);
+\end{tikzpicture}
+\end{center}
+The dashed grey arrow is the old \texttt{head} link. Time: $O(1)$.
+
+\paragraph{2. Insert at the end.} Walk with a pointer \texttt{p} until \texttt{p->next == NULL},
+then set \texttt{p->next = new}. If the list is empty, the new node simply becomes \texttt{head}.
+Time: $O(n)$ because we must walk to the last node.
+
+\paragraph{3. Insert at a given position.} To insert at position $k$ (1 based), walk to the node at
+position $k-1$, call it \texttt{p}. Then set \texttt{new->next = p->next}, followed by
+\texttt{p->next = new}.
+\begin{center}
+\begin{tikzpicture}
+\node[sn] (a) at (0,0) {101\nodepart{two}\phantom{x}};
+\node[sn] (b) at (3.2,0) {102\nodepart{two}\phantom{x}};
+\node[sn] (c) at (6.4,0) {103\nodepart{two}\phantom{x}};
+\node[snull] (z) at (8.0,0) {NULL};
+\node[sn] (n) at (3.2,1.7) {105\nodepart{two}\phantom{x}};
+\node[slab] at (3.2,2.2) {new};
+\node[slab,anchor=east] at (-0.7,0) {p = pos 1};
+\draw[sa] (a.two) -- node[below,slab,pos=0.5]{old link} (b.west);
+\draw[sa] (b.two) -- (c.west);
+\draw[sa] (c.two) -- (z);
+\draw[sa] (n.two) -- node[right,slab]{1. new->next = p->next} (b.north east);
+\draw[sa] (a.north) to[out=70,in=180] node[left,slab,pos=0.5]{2. p->next = new} (n.west);
+\end{tikzpicture}
+\end{center}
+Here the new node goes to position 2, between 101 and 102. Position 1 is the same as ``insert at
+the beginning''. The valid positions are 1 to count+1.
+
+\subsection{Deletion}
+\paragraph{1. Delete from the beginning.} Save \texttt{t = head}, move \texttt{head = head->next},
+then \texttt{free(t)}. Time $O(1)$.
+\begin{center}
+\begin{tikzpicture}
+\node[snull] (h) at (0,0.9) {head};
+\node[sn,dashed,gray] (a) at (1.8,1.5) {101\nodepart{two}\phantom{x}};
+\node[slab,gray] at (1.8,2.05) {t (freed)};
+\node[sn] (b) at (4.2,0) {102\nodepart{two}\phantom{x}};
+\node[sn] (c) at (6.4,0) {103\nodepart{two}\phantom{x}};
+\node[snull] (z) at (8.0,0) {NULL};
+\draw[sa,gray,dashed] (a.two) -- (b.north west);
+\draw[sa] (h.south) to[out=-60,in=180] node[below,slab,pos=0.4]{head = head->next} (b.west);
+\draw[sa] (b.two) -- (c.west);
+\draw[sa] (c.two) -- (z);
+\end{tikzpicture}
+\end{center}
+
+\paragraph{2. Delete from the end.} Walk to the \emph{second last} node \texttt{p}
+(\texttt{p->next->next == NULL}), free \texttt{p->next}, and set \texttt{p->next = NULL}. If there is
+only one node, free it and set \texttt{head = NULL}. Time $O(n)$.
+
+\paragraph{3. Delete from a position, or by Station ID.} Walk to the node \emph{before} the one to
+delete (call it \texttt{p}), keep \texttt{t = p->next}, set \texttt{p->next = t->next} so the list
+skips \texttt{t}, then \texttt{free(t)}. To delete by Station ID, keep a \texttt{prev} pointer while
+searching. If the match is the head, use the ``delete from the beginning'' step.
+\begin{center}
+\begin{tikzpicture}
+\node[sn] (a) at (0,0) {101\nodepart{two}\phantom{x}};
+\node[sn,dashed,gray] (b) at (3.2,0) {102\nodepart{two}\phantom{x}};
+\node[sn] (c) at (6.4,0) {103\nodepart{two}\phantom{x}};
+\node[snull] (z) at (8.0,0) {NULL};
+\node[slab,gray] at (3.2,-0.75) {t (freed)};
+\node[slab,anchor=east] at (-0.7,0) {p};
+\draw[sa,gray,dashed] (a.two) -- (b.west);
+\draw[sa,gray,dashed] (b.two) -- (c.west);
+\draw[sa] (a.north) to[out=50,in=130] node[above,slab,pos=0.5]{p->next = t->next} (c.north west);
+\draw[sa] (c.two) -- (z);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Other operations}
+\begin{itemize}
+\item \textbf{Display / traverse:} start at \texttt{head}, print each node, move with
+\texttt{p = p->next} until \texttt{p == NULL}. $O(n)$.
+\item \textbf{Search:} traverse comparing \texttt{stationId} with the key. $O(n)$ (no binary search
+is possible because we cannot jump to the middle).
+\item \textbf{Count:} traverse and add 1 per node. $O(n)$.
+\end{itemize}
+
+\begin{examtip}{Always handle these edge cases}
+Empty list (\texttt{head == NULL}), a list with one node, deleting the head, and a position or ID
+that does not exist. Examiners usually ask ``what if the list is empty?''.
+\end{examtip}
+
+%======================================================================
+\section{Algorithm (lab manual)}
+The manual lists the three insertions and three deletions with figures only (the text in the
+manual is garbled). The standard algorithms are given below.
+
+\begin{algorithm}[H]
+\caption{INSERT-BEGIN(HEAD, ID, TEMP)}
+\begin{algorithmic}[1]
+\State NEW $\gets$ allocate memory for a node; \textbf{if} NEW = NULL \textbf{then} print ``No memory'' and exit
+\State NEW.stationId $\gets$ ID; NEW.temp $\gets$ TEMP
+\State NEW.next $\gets$ HEAD
+\State HEAD $\gets$ NEW
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{INSERT-END(HEAD, ID, TEMP)}
+\begin{algorithmic}[1]
+\State NEW $\gets$ allocate a node with ID, TEMP and NEW.next $\gets$ NULL
+\If{HEAD = NULL} \State HEAD $\gets$ NEW
+\Else
+  \State P $\gets$ HEAD
+  \While{P.next $\ne$ NULL} \State P $\gets$ P.next \EndWhile
+  \State P.next $\gets$ NEW
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{INSERT-POS(HEAD, ID, TEMP, POS)}
+\begin{algorithmic}[1]
+\If{POS $<$ 1 \textbf{or} POS $>$ COUNT + 1} \State Print ``Invalid position''; exit \EndIf
+\If{POS = 1} \State INSERT-BEGIN; exit \EndIf
+\State P $\gets$ HEAD; repeat POS $-$ 2 times: P $\gets$ P.next \Comment{P is node POS $-$ 1}
+\State NEW $\gets$ allocate a node with ID, TEMP
+\State NEW.next $\gets$ P.next
+\State P.next $\gets$ NEW
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{DELETE-BEGIN(HEAD)}
+\begin{algorithmic}[1]
+\If{HEAD = NULL} \State Print ``List is empty''; exit \EndIf
+\State T $\gets$ HEAD
+\State HEAD $\gets$ HEAD.next
+\State FREE(T)
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{DELETE-END(HEAD)}
+\begin{algorithmic}[1]
+\If{HEAD = NULL} \State Print ``List is empty''; exit \EndIf
+\If{HEAD.next = NULL} \State FREE(HEAD); HEAD $\gets$ NULL; exit \EndIf
+\State P $\gets$ HEAD
+\While{P.next.next $\ne$ NULL} \State P $\gets$ P.next \EndWhile \Comment{P is second last}
+\State FREE(P.next)
+\State P.next $\gets$ NULL
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{DELETE-BY-ID(HEAD, ID)}
+\begin{algorithmic}[1]
+\State PREV $\gets$ NULL; P $\gets$ HEAD
+\While{P $\ne$ NULL \textbf{and} P.stationId $\ne$ ID} \State PREV $\gets$ P; P $\gets$ P.next \EndWhile
+\If{P = NULL} \State Print ``Not found''; exit \EndIf
+\If{PREV = NULL} \State HEAD $\gets$ P.next \Else \State PREV.next $\gets$ P.next \EndIf
+\State FREE(P)
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{DELETE-POS:} same as DELETE-BEGIN when POS = 1, otherwise walk to node POS $-$ 1 (P), set
+T $\gets$ P.next, P.next $\gets$ T.next, FREE(T).\\
+\textbf{DISPLAY:} P $\gets$ HEAD; while P $\ne$ NULL print P.stationId, P.temp and set P $\gets$ P.next.\\
+\textbf{SEARCH(ID):} traverse, counting the position; print it when the ID matches, else ``Not found''.
+
+%======================================================================
+\section{Dry run}
+Start with an empty list. Records are written as \textit{ID, temperature}.
+\begin{center}
+\small
+\begin{tabular}{l l l}
+\toprule
+\textbf{Operation} & \textbf{List after} & \textbf{What changed} \\
+\midrule
+start & (empty) & head = NULL \\
+insert end 101, 38 & 101 & new node becomes head \\
+insert end 102, 41 & 101, 102 & walk to 101, link 102 \\
+insert begin 100, 36 & 100, 101, 102 & new->next = old head, head = new \\
+insert pos 3, 105, 44 & 100, 101, 105, 102 & p = node 2 (101), splice in 105 \\
+delete begin & 101, 105, 102 & head moves to 101, node 100 freed \\
+delete end & 101, 105 & p = 105, node 102 freed \\
+delete ID 105 & 101 & prev = 101, skip and free 105 \\
+delete ID 999 & 101 & not found, list unchanged \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%======================================================================
+\section{Program}
+File: \texttt{Solutions/DS/exp06/sll.c}. Compile and run:
+\texttt{gcc sll.c -o sll} then \texttt{./sll}. The program frees all nodes before it exits.
+\lstinputlisting[style=cstyle]{../../Solutions/DS/exp06/sll.c}
+
+%======================================================================
+\section{Output}
+Screenshots of real runs (inputs typed after each prompt).
+\shot{exp06/screenshots/1-insert-and-display.png}{Insert at end, beginning and a given position, then display and count}
+\shot{exp06/screenshots/2-insert-errors.png}{Position 5 is rejected on a one-node list, then position 2 works}
+\shot{exp06/screenshots/3-delete-begin-end-position.png}{Delete from the beginning, the end and a position}
+\shot{exp06/screenshots/4-delete-by-id-and-search.png}{Delete by Station ID (found and not found) and search}
+\shot{exp06/screenshots/5-empty-list.png}{Every operation on an empty list gives a message and does not crash}
+
+%======================================================================
+\section{Viva questions}
+\begin{enumerate}[leftmargin=*,itemsep=0.6em]
+\vq{What is a linked list? How is it different from an array?}
+{A linear data structure where each node holds data and a pointer to the next node. Nodes need not be
+contiguous in memory. An array has a fixed size and contiguous storage with $O(1)$ index access; a
+linked list grows at run time and has $O(n)$ access but cheap insertion and deletion.}
+\vq{What is a node? What does a node of a singly linked list contain?}
+{A node is one element of the list. It holds the data (here Station ID and temperature) and a
+\texttt{next} pointer with the address of the following node.}
+\vq{What is head? What does head == NULL mean?}
+{\texttt{head} is a pointer to the first node. It is the only way into the list. If it is NULL the
+list is empty. If we lose it, the whole list becomes unreachable.}
+\vq{Why is malloc used? What if it returns NULL?}
+{Nodes are created at run time on the heap, so their number is not fixed. NULL means no memory was
+available, so we must check and stop instead of using the pointer.}
+\vq{Why do we call free when deleting a node?}
+{Unlinking only removes the node from the list. The memory stays reserved, which is a memory leak.
+\texttt{free} returns it to the system.}
+\vq{What is the time complexity of insertion at the beginning and at the end?}
+{Beginning is $O(1)$. End is $O(n)$ because we must walk to the last node (it becomes $O(1)$ only
+if we also keep a \texttt{tail} pointer).}
+\vq{In what order should the pointers be changed when inserting in the middle?}
+{First \texttt{new->next = p->next}, then \texttt{p->next = new}. If we do it the other way, the
+rest of the list is lost.}
+\vq{How do you delete the last node? Why do we need the second last node?}
+{Walk to the second last node, free its next, and set its next to NULL. A singly linked node cannot
+go back, so we need the previous node to make it the new tail.}
+\vq{Why can we not do binary search on a linked list?}
+{We cannot jump to the middle node in $O(1)$. Reaching it needs a walk from head, so binary search
+gives no benefit. Search is linear, $O(n)$.}
+\vq{What is a memory leak? Give a way it can happen in a linked list.}
+{Memory that was allocated but can no longer be reached or freed. Example: setting
+\texttt{head = NULL} on a non-empty list, or deleting a node without calling \texttt{free}.}
+\vq{What are the disadvantages of a singly linked list?}
+{Extra memory for the pointer in each node, no random access, only forward traversal, and deleting
+a node needs a pointer to its previous node.}
+\vq{How would you reverse a singly linked list?}
+{Use three pointers \texttt{prev}, \texttt{curr}, \texttt{next}. For each node save
+\texttt{next = curr->next}, set \texttt{curr->next = prev}, then move \texttt{prev} and \texttt{curr}
+forward. At the end \texttt{head = prev}.}
+\end{enumerate}
+
+%======================================================================
+\section{Conclusion (sample)}
+We implemented a singly linked list in C to store weather records (Station ID and temperature)
+dynamically. Nodes were created with \texttt{malloc} as observations arrived and removed with
+\texttt{free}. We performed insertion at the beginning, at the end and at a given position, deletion
+from the beginning, the end, a position and by Station ID, along with search, count and display. We
+saw that insertion at the head is $O(1)$ while operations that need to reach the end or a position are
+$O(n)$, and that the empty list, a single node and an invalid position must be handled carefully.

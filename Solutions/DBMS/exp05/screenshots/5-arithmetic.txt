@@ -1,0 +1,33 @@
+mysql> SELECT StudentName, Fees, Fees + 500 AS Updated_Fees, Fees * 2 AS Double_Fees
+    -> FROM Student WHERE StudentID <= 4;
++-------------+-----------+--------------+-------------+
+| StudentName | Fees      | Updated_Fees | Double_Fees |
++-------------+-----------+--------------+-------------+
+| Amit Sharma | 155000.00 |    155500.00 |   310000.00 |
+| Aman Verma  | 155000.00 |    155500.00 |   310000.00 |
+| Priya Nair  | 155000.00 |    155500.00 |   310000.00 |
+| Rohan Patil | 148500.50 |    149000.50 |   297001.00 |
++-------------+-----------+--------------+-------------+
+4 rows in set (0.000 sec)
+
+mysql> SELECT StudentID, StudentID % 2 AS Remainder FROM Student WHERE StudentID <= 5;
++-----------+-----------+
+| StudentID | Remainder |
++-----------+-----------+
+|         1 |         1 |
+|         2 |         0 |
+|         3 |         1 |
+|         4 |         0 |
+|         5 |         1 |
++-----------+-----------+
+5 rows in set (0.000 sec)
+
+mysql> SELECT StudentName, Age + 1 AS Age_Next_Year, Fees / 12 AS Monthly FROM Student LIMIT 3;
++-------------+---------------+--------------+
+| StudentName | Age_Next_Year | Monthly      |
++-------------+---------------+--------------+
+| Amit Sharma |            20 | 12916.666667 |
+| Aman Verma  |            19 | 12916.666667 |
+| Priya Nair  |            19 | 12916.666667 |
++-------------+---------------+--------------+
+3 rows in set (0.000 sec)

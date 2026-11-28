@@ -1,0 +1,32 @@
+mysql> SELECT StudentName, Age FROM Student WHERE Age > 21;
++--------------+------+
+| StudentName  | Age  |
++--------------+------+
+| Imran Shaikh |   22 |
+| Kabir Khan   |   23 |
+| Vikram Singh |   22 |
++--------------+------+
+3 rows in set (0.000 sec)
+
+mysql> SELECT StudentName, DeptID FROM Student WHERE DeptID <> 101 AND Age >= 21;
++----------------+--------+
+| StudentName    | DeptID |
++----------------+--------+
+| Sneha Kulkarni |    102 |
+| Imran Shaikh   |    103 |
+| Kabir Khan     |    104 |
+| Fatima Ansari  |    103 |
++----------------+--------+
+4 rows in set (0.000 sec)
+
+mysql> SELECT StudentName, DeptID, Age FROM Student WHERE DeptID = 104 OR Age = 18;
++--------------+--------+------+
+| StudentName  | DeptID | Age  |
++--------------+--------+------+
+| Aman Verma   |    101 |   18 |
+| Priya Nair   |    101 |   18 |
+| Kabir Khan   |    104 |   23 |
+| Neha Joshi   |    104 |   20 |
+| Omkar Jadhav |    101 |   18 |
++--------------+--------+------+
+5 rows in set (0.000 sec)

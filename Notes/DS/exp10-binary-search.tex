@@ -1,0 +1,224 @@
+\chapter{Experiment 10: Binary search in a sorted array}\label{exp:ds10}
+
+\section*{Aim and problem}
+\textbf{Aim:} Find an element in a sorted array using the binary search technique.
+
+\textbf{Case study:} Climate Intelligence for Heatwave Monitoring. The daily maximum
+temperatures of a station are stored in increasing order. The operator asks, ``Was 39 $^\circ$C
+ever recorded?'' Binary search answers this without looking at every value.
+
+%======================================================================
+\section{Basic concepts}
+
+\subsection{The idea}
+Guess a number between 1 and 100. A smart player asks ``is it more than 50?'' and throws away half
+the numbers with one question. Then ``more than 75?'' and so on. About 7 questions are enough. In
+a sorted array we do the same: compare with the middle element and throw away the half that cannot
+contain the key.
+
+\begin{definition}{Binary search}
+\textbf{Binary search} finds a key in a \emph{sorted} array by repeatedly comparing it with the
+middle element of the current range. If equal, we are done. If the key is larger, it can only be
+in the right half. If smaller, only in the left half. The range halves each time until the key is
+found or the range is empty.
+\end{definition}
+
+\begin{keyidea}{The array must be sorted}
+The whole idea of throwing away half depends on the order. On an unsorted array binary search
+gives wrong answers. Sort first (or use linear search).
+\end{keyidea}
+
+\subsection{The three variables}
+\texttt{low} is the first index of the range, \texttt{high} is the last, \texttt{mid} is the
+middle. The range is empty when \texttt{low > high}.
+\begin{itemize}
+\item \texttt{mid = low + (high - low) / 2}
+\item key equals \texttt{a[mid]}: found, return \texttt{mid}
+\item key is larger: \texttt{low = mid + 1}
+\item key is smaller: \texttt{high = mid - 1}
+\end{itemize}
+The \texttt{+1} and \texttt{-1} matter because \texttt{a[mid]} was already checked. Using just
+\texttt{mid} can make the loop run forever.
+
+\begin{center}
+\begin{tikzpicture}[c/.style={draw,minimum width=0.9cm,minimum height=0.7cm,font=\small}]
+\foreach \i/\v in {0/28,1/30,2/31,3/33,4/35,5/37,6/39,7/40,8/42,9/45} {
+  \node[c] (a\i) at (\i*0.9,0) {\v};
+  \node[font=\scriptsize] at (\i*0.9,-0.6) {\i};
+}
+\node[c,fill=yellow!45] at (4*0.9,0) {35};
+\node[font=\scriptsize] at (0,0.7) {low};
+\node[font=\scriptsize] at (9*0.9,0.7) {high};
+\node[font=\scriptsize] at (4*0.9,0.7) {mid};
+\end{tikzpicture}
+\end{center}
+First step on our array: low = 0, high = 9, mid = 4, \texttt{a[4] = 35}.
+
+\subsection{Why mid = low + (high - low)/2}
+The simple formula \texttt{(low + high)/2} adds two indexes. If the array is huge (for example
+about 2 billion elements), \texttt{low + high} can exceed the largest \texttt{int} and overflow
+into a negative number, giving a wrong mid. The form \texttt{low + (high - low)/2} gives the same
+value but \texttt{high - low} never overflows. For small arrays like ours both work, but the safe
+form is the habit to learn. A famous bug of exactly this kind lived in library binary search code
+for years.
+
+\subsection{Iterative and recursive versions}
+\textbf{Iterative:} a \texttt{while (low <= high)} loop, $O(1)$ extra space. \textbf{Recursive:}
+the function calls itself with the smaller range \texttt{(mid+1, high)} or \texttt{(low, mid-1)}
+and stops when \texttt{low > high}. It does the same comparisons but uses $O(\log n)$ stack
+space. The program has both, and the trace is shown for the iterative one.
+
+\subsection{Time complexity: why $O(\log n)$}
+Each comparison halves the range: $n, n/2, n/4, \dots, 1$. The number of halvings until one
+element remains is $\log_2 n$. So the worst case is about $\lfloor\log_2 n\rfloor + 1$ comparisons.
+\begin{center}
+\small
+\begin{tabular}{r r r}
+\toprule
+\textbf{n} & \textbf{Linear search (worst)} & \textbf{Binary search (worst)} \\
+\midrule
+10 & 10 & 4 \\
+1\,000 & 1\,000 & 10 \\
+1\,000\,000 & 1\,000\,000 & 20 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X X}
+\toprule
+ & \textbf{Linear search} & \textbf{Binary search} \\
+\midrule
+Array must be sorted & No & Yes \\
+Best case & $O(1)$ & $O(1)$ \\
+Average and worst case & $O(n)$ & $O(\log n)$ \\
+Extra space & $O(1)$ & $O(1)$ iterative, $O(\log n)$ recursive \\
+Works on linked lists & Yes & Not efficiently (no direct access to the middle) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{mistake}{Common slips}
+(1) Running binary search on an unsorted array. (2) Writing \texttt{low = mid} or
+\texttt{high = mid} instead of \texttt{mid + 1} and \texttt{mid - 1}, which can loop forever.
+(3) Using \texttt{while (low < high)} and missing the case where one element is left.
+\end{mistake}
+
+%======================================================================
+\section{Algorithm (lab manual)}
+
+\begin{algorithm}[H]
+\caption{BINARY-SEARCH(A, N, KEY)}
+\begin{algorithmic}[1]
+\State LOW $\gets$ 0; HIGH $\gets$ N $-$ 1
+\While{LOW $\le$ HIGH}
+  \State MID $\gets$ LOW + (HIGH $-$ LOW) / 2
+  \If{A[MID] = KEY} \State \Return MID \Comment{found}
+  \ElsIf{A[MID] $<$ KEY} \State LOW $\gets$ MID + 1 \Comment{search right half}
+  \Else \State HIGH $\gets$ MID $-$ 1 \Comment{search left half}
+  \EndIf
+\EndWhile
+\State \Return $-1$ \Comment{not found}
+\end{algorithmic}
+\end{algorithm}
+
+The recursive version: \texttt{search(low, high)}: if \texttt{low > high} return $-1$; compute mid;
+if equal return mid; if \texttt{a[mid] < key} return \texttt{search(mid+1, high)}; else return
+\texttt{search(low, mid-1)}.
+
+%======================================================================
+\section{Dry run}
+Array $A$ = 28, 30, 31, 33, 35, 37, 39, 40, 42, 45 (indexes 0 to 9).
+
+\subsection*{Key = 39 (found)}
+\begin{center}
+\small
+\begin{tabular}{c c c c c l}
+\toprule
+\textbf{Step} & \textbf{low} & \textbf{high} & \textbf{mid} & \textbf{A[mid]} & \textbf{Decision} \\
+\midrule
+1 & 0 & 9 & 4 & 35 & $39>35$, go right, low = 5 \\
+2 & 5 & 9 & 7 & 40 & $39<40$, go left, high = 6 \\
+3 & 5 & 6 & 5 & 37 & $39>37$, go right, low = 6 \\
+4 & 6 & 6 & 6 & 39 & found at index 6 \\
+\bottomrule
+\end{tabular}
+\end{center}
+4 comparisons. Linear search needs 7.
+
+\subsection*{Key = 38 (not found)}
+\begin{center}
+\small
+\begin{tabular}{c c c c c l}
+\toprule
+\textbf{Step} & \textbf{low} & \textbf{high} & \textbf{mid} & \textbf{A[mid]} & \textbf{Decision} \\
+\midrule
+1 & 0 & 9 & 4 & 35 & $38>35$, go right, low = 5 \\
+2 & 5 & 9 & 7 & 40 & $38<40$, go left, high = 6 \\
+3 & 5 & 6 & 5 & 37 & $38>37$, go right, low = 6 \\
+4 & 6 & 6 & 6 & 39 & $38<39$, go left, high = 5 \\
+ & 6 & 5 & & & low $>$ high, range empty, not found \\
+\bottomrule
+\end{tabular}
+\end{center}
+4 comparisons. Linear search needs all 10.
+
+%======================================================================
+\section{Program}
+File: \texttt{Solutions/DS/exp10/binary\_search.c}. Compile and run:
+\texttt{gcc binary\_search.c -o bs} then \texttt{./bs}. Option 1 prints every step, option 2 is the
+recursive version, option 3 is linear search and shows how many comparisons it needed.
+\lstinputlisting[style=cstyle]{../../Solutions/DS/exp10/binary_search.c}
+
+%======================================================================
+\section{Output}
+Screenshots of real runs.
+\shot{exp10/screenshots/1-found.png}{Search 39: binary search with steps, recursive and linear search (found at index 6)}
+\shot{exp10/screenshots/2-not-found.png}{Search 38: binary search ends when low > high, linear search scans all 10}
+
+%======================================================================
+\section{Viva questions}
+\begin{enumerate}[leftmargin=*,itemsep=0.6em]
+\vq{What is binary search? What is its precondition?}
+{It finds a key by repeatedly halving the search range using the middle element. The array must be
+sorted.}
+\vq{What is the time complexity of binary search?}
+{$O(\log n)$ in the average and worst case, $O(1)$ in the best case (key at the first middle).}
+\vq{Why $O(\log n)$?}
+{Every comparison halves the range, so after $k$ steps the range is $n/2^k$. It reaches 1 when
+$k=\log_2 n$.}
+\vq{Why do we use mid = low + (high - low)/2?}
+{\texttt{(low + high)/2} can overflow \texttt{int} for very large arrays. The other form gives the
+same mid without that risk.}
+\vq{When does the loop stop?}
+{When the key is found, or when \texttt{low > high}, which means the range is empty and the key is
+not present.}
+\vq{Why low = mid + 1 and high = mid - 1?}
+{\texttt{a[mid]} was already compared and is not the key, so it is excluded. Without the $\pm1$
+the range may stop shrinking and the loop can run forever.}
+\vq{Compare binary and linear search.}
+{Linear is $O(n)$ and works on unsorted data. Binary is $O(\log n)$ but needs sorted data and
+direct (index) access. For 1 million items binary needs at most 20 comparisons.}
+\vq{Can binary search be applied to a linked list?}
+{Not efficiently. Finding the middle of a linked list takes $O(n)$, so we lose the advantage.}
+\vq{What is the space complexity of iterative and recursive binary search?}
+{Iterative $O(1)$. Recursive $O(\log n)$ because of the call stack.}
+\vq{How many comparisons are needed in the worst case for 1000 elements?}
+{About $\lfloor\log_2 1000\rfloor + 1 = 10$.}
+\vq{What happens if the array has duplicates?}
+{It still finds one matching index, but not necessarily the first or the last. To get the first
+occurrence, keep searching in the left half after a match.}
+\vq{What if the array is not sorted?}
+{The result is unreliable, it may report not found for a key that is present. Sort first, or use
+linear search.}
+\end{enumerate}
+
+%======================================================================
+\section{Conclusion (sample)}
+We implemented binary search on a sorted array of daily maximum temperatures. At each step the key
+was compared with the middle element and one half of the range was discarded, using
+\texttt{mid = low + (high - low)/2} to avoid overflow. The dry run and the program output both
+showed 39 found at index 6 in 4 steps and 38 reported not found when \texttt{low} crossed
+\texttt{high}. Binary search takes $O(\log n)$ time against $O(n)$ for linear search, but it needs
+a sorted array.

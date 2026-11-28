@@ -1,0 +1,15 @@
+$ ./infix_postfix
+Enter infix expression: A^B^C-D
+
+Symbol Stack          Postfix
+A                     A
+^      ^              A
+B      ^              AB
+^      ^^             AB
+C      ^^             ABC
+-      -              ABC^^
+D      -              ABC^^D
+                      ABC^^D-
+
+Infix   : A^B^C-D
+Postfix : ABC^^D-

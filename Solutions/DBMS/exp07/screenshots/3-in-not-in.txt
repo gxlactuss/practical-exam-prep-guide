@@ -1,0 +1,25 @@
+mysql> SELECT EmpName, Department, Salary
+    -> FROM Employee
+    -> WHERE Department IN (SELECT Department FROM Employee WHERE Salary > 60000);
++-------------+------------+----------+
+| EmpName     | Department | Salary   |
++-------------+------------+----------+
+| Amit Sharma | IT         | 75000.00 |
+| Neha Joshi  | IT         | 62000.00 |
+| Rohan Mehta | IT         | 48000.00 |
++-------------+------------+----------+
+3 rows in set (0.001 sec)
+
+mysql> SELECT EmpName, Department, Salary
+    -> FROM Employee
+    -> WHERE Department NOT IN (SELECT Department FROM Employee WHERE Salary > 60000);
++--------------+------------+----------+
+| EmpName      | Department | Salary   |
++--------------+------------+----------+
+| Rahul Verma  | HR         | 45000.00 |
+| Priya Nair   | HR         | 38000.00 |
+| Sandeep Rao  | Sales      | 52000.00 |
+| Kavita Patil | Sales      | 58000.00 |
+| Anita Desai  | HR         | 51000.00 |
++--------------+------------+----------+
+5 rows in set (0.000 sec)

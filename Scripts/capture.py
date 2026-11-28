@@ -60,7 +60,7 @@ def run_c(binary, scenario, out_dir):
     name_base = Path(binary).name
     for i in range(0, len(blocks), 2):
         shot, inputs = blocks[i].strip(), blocks[i + 1].strip().splitlines()
-        child = pexpect.spawn(binary, encoding="utf-8", env={"TERM": "dumb"}, timeout=5)
+        child = pexpect.spawn(binary, encoding="utf-8", env={"TERM": "dumb", "LANG": "en_US.UTF-8", "LC_ALL": "en_US.UTF-8"}, timeout=5)
         log = []
         child.logfile_read = _Collector(log)
         for value in inputs:
@@ -75,7 +75,7 @@ def run_c(binary, scenario, out_dir):
 def run_sql(sql_file, out_dir, mysql_args):
     sections = re.split(r"^-- @shot (.+)$", Path(sql_file).read_text(), flags=re.M)
     child = pexpect.spawn("mysql", mysql_args, encoding="utf-8",
-                          env={"TERM": "dumb", "PATH": "/opt/homebrew/bin:/usr/bin:/bin"},
+                          env={"TERM": "dumb", "LANG": "en_US.UTF-8", "LC_ALL": "en_US.UTF-8", "PATH": "/opt/homebrew/bin:/usr/bin:/bin"},
                           timeout=10)
     prompt = r"mysql> $"
     child.expect(prompt)
@@ -83,11 +83,22 @@ def run_sql(sql_file, out_dir, mysql_args):
     child.logfile_read = _Collector(log)
 
     def statements(block):
-        # drop comment-only lines, split on ';' at the end of a line
-        body = "\n".join(l for l in block.splitlines() if not l.strip().startswith("--"))
-        for stmt in re.split(r";\s*$", body, flags=re.M):
-            if stmt.strip():
-                yield stmt.strip() + ";"
+        # drop comment-only lines, split where a line ends with the current delimiter;
+        # "DELIMITER //" lines are sent on their own and change the delimiter (triggers)
+        delim, buf = ";", []
+        for line in block.splitlines():
+            if line.strip().startswith("--") or (not buf and not line.strip()):
+                continue
+            if not buf and line.strip().upper().startswith("DELIMITER"):
+                delim = line.split()[1]
+                yield line.strip()
+                continue
+            buf.append(line.rstrip())
+            if line.rstrip().endswith(delim):
+                yield "\n".join(buf).strip()
+                buf = []
+        if buf:
+            yield "\n".join(buf).strip()
 
     def send(stmt):
         lines = stmt.splitlines()
@@ -108,7 +119,8 @@ def run_sql(sql_file, out_dir, mysql_args):
         text = clean("".join(log))
         text = re.sub(r"\n?mysql>\s*$", "", text)
         Path(out_dir, f"{shot}.txt").write_text(text)
-        render(text, "Terminal - mysql -u root", Path(out_dir, f"{shot}.png"))
+        title = " ".join(["mysql"] + [a for a in mysql_args if not a.startswith("-p")])
+        render(text, f"Terminal - {title}", Path(out_dir, f"{shot}.png"))
     child.sendline("exit")
     child.expect(pexpect.EOF)
 
@@ -126,6 +138,7 @@ class _Collector:
 
 if __name__ == "__main__":
     mode = sys.argv[1]
+    Path(sys.argv[4 if mode == "c" else 3]).mkdir(exist_ok=True)
     if mode == "c":
         run_c(sys.argv[2], sys.argv[3], sys.argv[4])
     elif mode == "sql":

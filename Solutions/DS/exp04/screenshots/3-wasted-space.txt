@@ -1,0 +1,57 @@
+$ ./linear_queue
+Weather Observation Queue (array size 5)
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 1
+Station name: Mumbai
+Temperature (C): 40
+Observation added: Mumbai - 40 C
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 1
+Station name: Pune
+Temperature (C): 38
+Observation added: Pune - 38 C
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 1
+Station name: Nagpur
+Temperature (C): 45
+Observation added: Nagpur - 45 C
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 1
+Station name: Nashik
+Temperature (C): 39
+Observation added: Nashik - 39 C
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 1
+Station name: Jalgaon
+Temperature (C): 46
+Observation added: Jalgaon - 46 C
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 2
+Observation processed: Mumbai - 40 C
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 2
+Observation processed: Pune - 38 C
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 4
+front = 2, rear = 4
+  [2] Nagpur - 45 C   <- FRONT
+  [3] Nashik - 39 C
+  [4] Jalgaon - 46 C   <- REAR
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 1
+Station name: Akola
+Temperature (C): 44
+Queue Overflow! Cannot add Akola (rear is at the last index)
+
+1.Enqueue  2.Dequeue  3.Peek  4.Display  5.Exit
+Enter choice: 5
+Exiting

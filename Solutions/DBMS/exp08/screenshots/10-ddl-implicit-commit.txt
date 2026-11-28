@@ -1,0 +1,23 @@
+mysql> START TRANSACTION;
+Query OK, 0 rows affected (0.000 sec)
+
+mysql> UPDATE Account SET Balance = 1 WHERE AccNo = 1003;
+Query OK, 1 row affected (0.000 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> CREATE TABLE Temp_Log (id INT);
+Query OK, 0 rows affected (0.005 sec)
+
+mysql> ROLLBACK;
+Query OK, 0 rows affected (0.000 sec)
+
+mysql> SELECT AccNo, Balance FROM Account WHERE AccNo = 1003;
++-------+---------+
+| AccNo | Balance |
++-------+---------+
+|  1003 |    1.00 |
++-------+---------+
+1 row in set (0.000 sec)
+
+mysql> DROP TABLE Temp_Log;
+Query OK, 0 rows affected (0.003 sec)

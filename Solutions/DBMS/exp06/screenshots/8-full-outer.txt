@@ -1,0 +1,20 @@
+mysql> SELECT E.EmpName, D.DeptName
+    -> FROM Employee E FULL OUTER JOIN Department D ON E.DeptID = D.DeptID;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'FULL OUTER JOIN Department D ON E.DeptID = D.DeptID' at line 2
+mysql> SELECT E.EmpName, D.DeptName
+    -> FROM Employee E LEFT JOIN Department D ON E.DeptID = D.DeptID
+    -> UNION
+    -> SELECT E.EmpName, D.DeptName
+    -> FROM Employee E RIGHT JOIN Department D ON E.DeptID = D.DeptID;
++--------------+------------+
+| EmpName      | DeptName   |
++--------------+------------+
+| Amit Sharma  | Computer   |
+| Neha Joshi   | Computer   |
+| Rahul Verma  | Mechanical |
+| Priya Nair   | HR         |
+| Sandeep Rao  | NULL       |
+| Kavita Patil | Mechanical |
+| NULL         | Finance    |
++--------------+------------+
+7 rows in set (0.000 sec)

@@ -1,0 +1,14 @@
+mysql> CREATE USER 'lab_user'@'localhost' IDENTIFIED BY 'Lab@1234';
+Query OK, 0 rows affected (0.003 sec)
+
+mysql> GRANT SELECT, INSERT ON lab8_bank.* TO 'lab_user'@'localhost';
+Query OK, 0 rows affected (0.001 sec)
+
+mysql> SHOW GRANTS FOR 'lab_user'@'localhost';
++-----------------------------------------------------------------+
+| Grants for lab_user@localhost                                   |
++-----------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `lab_user`@`localhost`                    |
+| GRANT SELECT, INSERT ON `lab8_bank`.* TO `lab_user`@`localhost` |
++-----------------------------------------------------------------+
+2 rows in set (0.000 sec)

@@ -1,0 +1,23 @@
+mysql> SELECT * FROM Department;
++--------+------------+----------+
+| DeptID | DeptName   | Location |
++--------+------------+----------+
+|     10 | Computer   | Mumbai   |
+|     20 | Mechanical | Pune     |
+|     30 | HR         | Mumbai   |
+|     40 | Finance    | Nashik   |
++--------+------------+----------+
+4 rows in set (0.000 sec)
+
+mysql> SELECT * FROM Employee;
++-------+--------------+--------+----------+-----------+--------+
+| EmpID | EmpName      | DeptID | Salary   | ManagerID | City   |
++-------+--------------+--------+----------+-----------+--------+
+|     1 | Amit Sharma  |     10 | 62000.00 |      NULL | Mumbai |
+|     2 | Neha Joshi   |     10 | 48000.00 |         1 | Thane  |
+|     3 | Rahul Verma  |     20 | 55000.00 |         1 | Pune   |
+|     4 | Priya Nair   |     30 | 41000.00 |         3 | Mumbai |
+|     5 | Sandeep Rao  |   NULL | 36000.00 |         3 | Nashik |
+|     6 | Kavita Patil |     20 | 52000.00 |         3 | Pune   |
++-------+--------------+--------+----------+-----------+--------+
+6 rows in set (0.000 sec)

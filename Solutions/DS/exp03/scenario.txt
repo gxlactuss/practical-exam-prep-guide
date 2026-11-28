@@ -1,0 +1,8 @@
+## 1-balanced
+{[(T1+T2)*3]-T3}
+## 2-mismatched-type
+(T1+[T2)]
+## 3-extra-closing
+(T1+T2))
+## 4-extra-opening
+{(T1+T2)*[T3

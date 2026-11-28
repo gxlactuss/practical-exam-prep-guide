@@ -1,0 +1,25 @@
+mysql> UPDATE Student SET Status = 'Inactive' WHERE StudentID = 3;
+Query OK, 1 row affected (0.001 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> SELECT StudentID, StudentName, Status FROM Student WHERE StudentID = 3;
++-----------+-------------+----------+
+| StudentID | StudentName | Status   |
++-----------+-------------+----------+
+|         3 | Rohan Patil | Inactive |
++-----------+-------------+----------+
+1 row in set (0.000 sec)
+
+mysql> UPDATE Student
+    -> SET Email = 'amit.sharma@gmail.com', Phone = '9999999999'
+    -> WHERE StudentID = 1;
+Query OK, 1 row affected (0.001 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> SELECT StudentID, Email, Phone FROM Student WHERE StudentID = 1;
++-----------+-----------------------+------------+
+| StudentID | Email                 | Phone      |
++-----------+-----------------------+------------+
+|         1 | amit.sharma@gmail.com | 9999999999 |
++-----------+-----------------------+------------+
+1 row in set (0.000 sec)

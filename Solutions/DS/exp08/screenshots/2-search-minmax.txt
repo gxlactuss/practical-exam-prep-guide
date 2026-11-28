@@ -1,0 +1,41 @@
+$ ./bst
+Temperature BST
+1.Insert 2.Search 3.Delete 4.Traversals 5.Min/Max 6.Show tree 7.Exit
+Enter choice: 1
+Temperature to insert: 50
+50 inserted
+Enter choice: 1
+Temperature to insert: 30
+30 inserted
+Enter choice: 1
+Temperature to insert: 70
+70 inserted
+Enter choice: 1
+Temperature to insert: 20
+20 inserted
+Enter choice: 1
+Temperature to insert: 40
+40 inserted
+Enter choice: 1
+Temperature to insert: 60
+60 inserted
+Enter choice: 1
+Temperature to insert: 80
+80 inserted
+Enter choice: 1
+Temperature to insert: 65
+65 inserted
+Enter choice: 2
+Temperature to search: 40
+40 found
+Enter choice: 2
+Temperature to search: 99
+99 not found
+Enter choice: 5
+Minimum: 20
+Maximum: 80
+Enter choice: 3
+Temperature to delete: 99
+99 not found, nothing deleted
+Enter choice: 7
+Exiting

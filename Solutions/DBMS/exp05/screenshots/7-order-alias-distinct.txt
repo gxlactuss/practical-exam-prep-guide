@@ -1,0 +1,46 @@
+mysql> SELECT StudentName AS Name, Age AS Student_Age FROM Student ORDER BY Age DESC LIMIT 3;
++--------------+-------------+
+| Name         | Student_Age |
++--------------+-------------+
+| Kabir Khan   |          23 |
+| Imran Shaikh |          22 |
+| Vikram Singh |          22 |
++--------------+-------------+
+3 rows in set (0.000 sec)
+
+mysql> SELECT StudentName, DeptID, Age FROM Student WHERE DeptID IN (101, 102)
+    -> ORDER BY DeptID ASC, Age DESC;
++----------------+--------+------+
+| StudentName    | DeptID | Age  |
++----------------+--------+------+
+| Amit Sharma    |    101 |   19 |
+| Aman Verma     |    101 |   18 |
+| Priya Nair     |    101 |   18 |
+| Omkar Jadhav   |    101 |   18 |
+| Sneha Kulkarni |    102 |   21 |
+| Rohan Patil    |    102 |   20 |
++----------------+--------+------+
+6 rows in set (0.000 sec)
+
+mysql> SELECT DISTINCT DeptID FROM Student;
++--------+
+| DeptID |
++--------+
+|    101 |
+|    102 |
+|    103 |
+|    104 |
+|   NULL |
++--------+
+5 rows in set (0.000 sec)
+
+mysql> SELECT DISTINCT DeptID, Gender FROM Student WHERE DeptID IN (101, 104);
++--------+--------+
+| DeptID | Gender |
++--------+--------+
+|    101 | M      |
+|    101 | F      |
+|    104 | M      |
+|    104 | F      |
++--------+--------+
+4 rows in set (0.000 sec)

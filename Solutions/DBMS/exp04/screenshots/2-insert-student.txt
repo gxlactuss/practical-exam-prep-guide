@@ -1,0 +1,24 @@
+mysql> INSERT INTO Student VALUES
+    ->   (1, 'Amit Sharma', 'amit@kjsit.in', '9820011223', 19, 'Active', 101),
+    ->   (2, 'Priya Nair', 'priya@kjsit.in', '9820044556', 18, 'Active', 101);
+Query OK, 2 rows affected (0.002 sec)
+Records: 2  Duplicates: 0  Warnings: 0
+
+mysql> INSERT INTO Student (StudentID, StudentName, Email, Age, DeptID) VALUES
+    ->   (3, 'Rohan Patil', 'rohan@kjsit.in', 20, 102),
+    ->   (4, 'Sneha Kulkarni', 'sneha@kjsit.in', 21, 102),
+    ->   (5, 'Imran Shaikh', 'imran@kjsit.in', 22, 103);
+Query OK, 3 rows affected (0.001 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+mysql> SELECT * FROM Student;
++-----------+----------------+----------------+------------+------+--------+--------+
+| StudentID | StudentName    | Email          | Phone      | Age  | Status | DeptID |
++-----------+----------------+----------------+------------+------+--------+--------+
+|         1 | Amit Sharma    | amit@kjsit.in  | 9820011223 |   19 | Active |    101 |
+|         2 | Priya Nair     | priya@kjsit.in | 9820044556 |   18 | Active |    101 |
+|         3 | Rohan Patil    | rohan@kjsit.in | NULL       |   20 | Active |    102 |
+|         4 | Sneha Kulkarni | sneha@kjsit.in | NULL       |   21 | Active |    102 |
+|         5 | Imran Shaikh   | imran@kjsit.in | NULL       |   22 | Active |    103 |
++-----------+----------------+----------------+------------+------+--------+--------+
+5 rows in set (0.000 sec)

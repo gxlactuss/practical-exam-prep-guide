@@ -1,0 +1,40 @@
+mysql> CREATE TABLE Dept_City AS
+    ->   SELECT DeptID, DeptName, Location AS City FROM Department;
+Query OK, 4 rows affected (0.006 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql> SELECT * FROM Dept_City;
++--------+------------+--------+
+| DeptID | DeptName   | City   |
++--------+------------+--------+
+|     10 | Computer   | Mumbai |
+|     20 | Mechanical | Pune   |
+|     30 | HR         | Mumbai |
+|     40 | Finance    | Nashik |
++--------+------------+--------+
+4 rows in set (0.000 sec)
+
+mysql> SELECT EmpName, DeptID, City, DeptName
+    -> FROM Employee NATURAL JOIN Dept_City;
++--------------+--------+--------+------------+
+| EmpName      | DeptID | City   | DeptName   |
++--------------+--------+--------+------------+
+| Amit Sharma  |     10 | Mumbai | Computer   |
+| Rahul Verma  |     20 | Pune   | Mechanical |
+| Kavita Patil |     20 | Pune   | Mechanical |
+| Priya Nair   |     30 | Mumbai | HR         |
++--------------+--------+--------+------------+
+4 rows in set (0.000 sec)
+
+mysql> SELECT E.EmpName, E.DeptID, E.City, D.DeptName
+    -> FROM Employee E JOIN Dept_City D ON E.DeptID = D.DeptID;
++--------------+--------+--------+------------+
+| EmpName      | DeptID | City   | DeptName   |
++--------------+--------+--------+------------+
+| Amit Sharma  |     10 | Mumbai | Computer   |
+| Neha Joshi   |     10 | Thane  | Computer   |
+| Rahul Verma  |     20 | Pune   | Mechanical |
+| Kavita Patil |     20 | Pune   | Mechanical |
+| Priya Nair   |     30 | Mumbai | HR         |
++--------------+--------+--------+------------+
+5 rows in set (0.000 sec)

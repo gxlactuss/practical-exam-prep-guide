@@ -1,0 +1,27 @@
+mysql> SELECT E.EmpName, D.DeptName
+    -> FROM Employee E LEFT JOIN Department D ON E.DeptID = D.DeptID;
++--------------+------------+
+| EmpName      | DeptName   |
++--------------+------------+
+| Amit Sharma  | Computer   |
+| Neha Joshi   | Computer   |
+| Rahul Verma  | Mechanical |
+| Priya Nair   | HR         |
+| Sandeep Rao  | NULL       |
+| Kavita Patil | Mechanical |
++--------------+------------+
+6 rows in set (0.000 sec)
+
+mysql> SELECT E.EmpName, D.DeptName
+    -> FROM Employee E RIGHT JOIN Department D ON E.DeptID = D.DeptID;
++--------------+------------+
+| EmpName      | DeptName   |
++--------------+------------+
+| Amit Sharma  | Computer   |
+| Neha Joshi   | Computer   |
+| Rahul Verma  | Mechanical |
+| Kavita Patil | Mechanical |
+| Priya Nair   | HR         |
+| NULL         | Finance    |
++--------------+------------+
+6 rows in set (0.000 sec)

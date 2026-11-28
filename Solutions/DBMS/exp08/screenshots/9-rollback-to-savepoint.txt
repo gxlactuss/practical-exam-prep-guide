@@ -1,0 +1,33 @@
+mysql> ROLLBACK TO after_update;
+Query OK, 0 rows affected (0.000 sec)
+
+mysql> SELECT AccNo, Balance FROM Account;
++-------+----------+
+| AccNo | Balance  |
++-------+----------+
+|  1001 |     0.00 |
+|  1002 | 53000.50 |
+|  1003 | 13000.00 |
+|  1004 |  9000.00 |
++-------+----------+
+4 rows in set (0.000 sec)
+
+mysql> ROLLBACK TO after_insert;
+Query OK, 0 rows affected (0.000 sec)
+
+mysql> SELECT AccNo, Balance FROM Account;
++-------+----------+
+| AccNo | Balance  |
++-------+----------+
+|  1001 | 20000.00 |
+|  1002 | 53000.50 |
+|  1003 | 13000.00 |
+|  1004 |  9000.00 |
++-------+----------+
+4 rows in set (0.000 sec)
+
+mysql> RELEASE SAVEPOINT after_insert;
+Query OK, 0 rows affected (0.000 sec)
+
+mysql> COMMIT;
+Query OK, 0 rows affected (0.001 sec)

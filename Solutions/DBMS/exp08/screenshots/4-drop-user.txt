@@ -1,0 +1,5 @@
+mysql> DROP USER 'lab_user'@'localhost';
+Query OK, 0 rows affected (0.001 sec)
+
+mysql> SHOW GRANTS FOR 'lab_user'@'localhost';
+ERROR 1141 (42000): There is no such grant defined for user 'lab_user' on host 'localhost'

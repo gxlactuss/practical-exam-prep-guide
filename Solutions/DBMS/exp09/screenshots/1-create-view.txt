@@ -1,0 +1,21 @@
+mysql> CREATE VIEW CompStudents AS
+    ->   SELECT StudentID, StudentName, Marks FROM Student WHERE DeptID = 1;
+Query OK, 0 rows affected (0.001 sec)
+
+mysql> SELECT * FROM CompStudents;
++-----------+--------------+-------+
+| StudentID | StudentName  | Marks |
++-----------+--------------+-------+
+|       101 | Aarav Patil  |    82 |
+|       102 | Sneha Iyer   |    35 |
+|       105 | Kabir Shaikh |  NULL |
++-----------+--------------+-------+
+3 rows in set (0.001 sec)
+
+mysql> SELECT StudentName FROM CompStudents WHERE Marks > 50;
++-------------+
+| StudentName |
++-------------+
+| Aarav Patil |
++-------------+
+1 row in set (0.000 sec)

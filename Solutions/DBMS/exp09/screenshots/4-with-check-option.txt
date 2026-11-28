@@ -1,0 +1,20 @@
+mysql> CREATE OR REPLACE VIEW CompStudents AS
+    ->   SELECT StudentID, StudentName, DeptID, Marks FROM Student WHERE DeptID = 1
+    ->   WITH CHECK OPTION;
+Query OK, 0 rows affected (0.002 sec)
+
+mysql> INSERT INTO CompStudents (StudentID, StudentName, DeptID, Marks) VALUES (106, 'Ishita Rao', 1, 74);
+Query OK, 1 row affected (0.001 sec)
+
+mysql> INSERT INTO CompStudents (StudentID, StudentName, DeptID, Marks) VALUES (107, 'Dev Kulkarni', 2, 60);
+ERROR 1369 (HY000): CHECK OPTION failed 'lab9_college.compstudents'
+mysql> SELECT * FROM CompStudents;
++-----------+--------------+--------+-------+
+| StudentID | StudentName  | DeptID | Marks |
++-----------+--------------+--------+-------+
+|       101 | Aarav Patil  |      1 |    82 |
+|       102 | Sneha Iyer   |      1 |    40 |
+|       105 | Kabir Shaikh |      1 |    58 |
+|       106 | Ishita Rao   |      1 |    74 |
++-----------+--------------+--------+-------+
+4 rows in set (0.000 sec)

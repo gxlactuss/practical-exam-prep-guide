@@ -1,0 +1,18 @@
+mysql> DELETE FROM Employee
+    -> WHERE Department IN
+    ->   (SELECT Department
+    ->    FROM (SELECT Department FROM Employee WHERE Department = 'Sales') AS Temp);
+Query OK, 2 rows affected (0.001 sec)
+
+mysql> SELECT EmpName, Department FROM Employee;
++-------------+------------+
+| EmpName     | Department |
++-------------+------------+
+| Amit Sharma | IT         |
+| Neha Joshi  | IT         |
+| Rahul Verma | HR         |
+| Priya Nair  | HR         |
+| Rohan Mehta | IT         |
+| Anita Desai | HR         |
++-------------+------------+
+6 rows in set (0.000 sec)

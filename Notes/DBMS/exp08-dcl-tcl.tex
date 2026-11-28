@@ -1,0 +1,228 @@
+\chapter{Experiment 8: DCL and TCL}\label{exp:db8}
+
+\section*{Aim and objective}
+\textbf{Aim:} Perform DCL (Data Control Language) and TCL (Transaction Control Language)
+commands.
+
+\textbf{Objective:} Manage user access with GRANT and REVOKE, and control transactions with
+COMMIT, ROLLBACK and SAVEPOINT, so that data stays consistent.
+
+\textbf{Case study:} a small bank. The database \texttt{lab8\_bank} has one table,
+\texttt{Account(AccNo, Holder, Branch, Balance)}. DCL decides who may touch it, and TCL makes sure
+a money transfer is either done completely or not at all.
+
+%======================================================================
+\section{Basic concepts}
+
+\subsection{DCL: who is allowed to do what}
+\begin{definition}{DCL}
+\textbf{Data Control Language} commands control \emph{access} to the data: which user may read,
+insert, update or delete in which database or table. The two commands are \texttt{GRANT} (give a
+permission) and \texttt{REVOKE} (take it back).
+\end{definition}
+
+Think of a bank: the cashier may see balances and add entries, but only the manager may change or
+delete an account. A database works the same way. The administrator (root) creates a user and
+gives only the privileges that user needs.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+\textbf{Command} & \textbf{Purpose} \\
+\midrule
+\texttt{CREATE USER 'u'@'localhost' IDENTIFIED BY 'pw';} & Make a new login. It starts with no rights. \\
+\texttt{GRANT priv, priv ON db.table TO 'u'@'localhost';} & Give privileges. \texttt{db.*} means every table of the database. \\
+\texttt{REVOKE priv ON db.table FROM 'u'@'localhost';} & Take privileges back. \\
+\texttt{SHOW GRANTS FOR 'u'@'localhost';} & List what the user may do now. \\
+\texttt{DROP USER 'u'@'localhost';} & Delete the user. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Common privileges: SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, ALTER, and ALL PRIVILEGES.
+\texttt{WITH GRANT OPTION} at the end of GRANT lets the user pass the privilege on to others.
+\texttt{'u'@'localhost'} means user \texttt{u} connecting from the same machine; the host part is
+part of the user's identity.
+
+\begin{note}{USAGE}
+\texttt{SHOW GRANTS} always lists \texttt{GRANT USAGE ON *.*}. USAGE means ``no privileges'', it
+is only a placeholder that says the user exists.
+\end{note}
+
+\subsection{TCL: transactions}
+\begin{definition}{Transaction}
+A \textbf{transaction} is a group of SQL statements that must be treated as one unit of work:
+either all of them take effect, or none does. Example: moving Rs 5000 from account A to account B
+is two UPDATEs (subtract, add). If the system fails between them, money would vanish, so both
+must succeed together.
+\end{definition}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+\textbf{Command} & \textbf{Purpose} \\
+\midrule
+\texttt{START TRANSACTION;} (or \texttt{BEGIN}) & Begin a transaction. Changes stay temporary. \\
+\texttt{COMMIT;} & Make all changes of the transaction permanent. \\
+\texttt{ROLLBACK;} & Undo all changes since the transaction began. \\
+\texttt{SAVEPOINT name;} & Mark a point inside the transaction. \\
+\texttt{ROLLBACK TO name;} & Undo only back to that point. The transaction stays open. \\
+\texttt{RELEASE SAVEPOINT name;} & Delete the marker (changes are kept). \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Autocommit}
+MySQL runs with \texttt{autocommit = 1} by default. Every single statement is its own
+transaction and is committed the moment it finishes, so ROLLBACK cannot undo it. Autocommit is
+paused only between \texttt{START TRANSACTION} and the next COMMIT or ROLLBACK. You can also turn
+it off for the session with \texttt{SET autocommit = 0;}.
+
+\begin{note}{Correction to the lab manual}
+The manual writes ``COMMI'' (it is \texttt{COMMIT}) and says DML changes become permanent only
+after closing the session. That is not how MySQL behaves. With autocommit on (the default) an
+INSERT, UPDATE or DELETE is saved immediately. Changes stay temporary only inside an explicit
+\texttt{START TRANSACTION} (or with autocommit off), and they end at COMMIT or ROLLBACK, not at
+closing the session. If a session closes with an open transaction, it is rolled back.
+\end{note}
+
+\subsection{ACID properties}
+A reliable transaction has four properties. This is a favourite viva question.
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+\textbf{Property} & \textbf{Meaning (bank transfer example)} \\
+\midrule
+Atomicity & All or nothing. Debit and credit both happen, or neither. \\
+Consistency & The database moves from one valid state to another. The total money in both accounts stays the same. \\
+Isolation & Transactions running at the same time do not see each other's half finished work. \\
+Durability & After COMMIT the change survives a crash or power cut. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{keyidea}{Which commands use which property}
+COMMIT gives durability, ROLLBACK gives atomicity. Isolation is controlled by isolation levels and
+locking, consistency by constraints and the correct program logic.
+\end{keyidea}
+
+\begin{mistake}{DDL cannot be rolled back}
+CREATE, ALTER, DROP and TRUNCATE cause an \emph{implicit commit}: MySQL first commits the open
+transaction, then runs the DDL. Rows changed earlier in the same transaction become permanent and
+ROLLBACK can no longer undo them. Transactions also need a transactional engine, which is InnoDB
+(the MySQL default). The old MyISAM engine ignores ROLLBACK.
+\end{mistake}
+
+%======================================================================
+\section{Queries}
+Files in \texttt{Solutions/DBMS/exp08/}. They must be run in this order, because the DCL part
+needs a second login:
+\begin{enumerate}[itemsep=0.1em]
+\item \texttt{exp08.sql} as root: create the table, the user and the grants.
+\item \texttt{exp08\_user.sql} as the new user: \texttt{mysql -u lab\_user -p < exp08\_user.sql}.
+\item \texttt{exp08\_revoke.sql} as root: REVOKE and DROP USER.
+\item \texttt{exp08\_tcl.sql} as root: the TCL examples.
+\end{enumerate}
+
+\subsection{GRANT and SHOW GRANTS}
+\begin{sql}
+CREATE USER 'lab_user'@'localhost' IDENTIFIED BY 'Lab@1234';
+GRANT SELECT, INSERT ON lab8_bank.* TO 'lab_user'@'localhost';
+SHOW GRANTS FOR 'lab_user'@'localhost';
+\end{sql}
+\shot{exp08/screenshots/1-create-user-grant.png}{The new user gets only SELECT and INSERT on lab8\_bank}
+
+\subsection{Working as the new user}
+After logging in as \texttt{lab\_user}, SELECT and INSERT work. UPDATE and DELETE are refused with
+error 1142 (command denied), because those privileges were never granted.
+\shot{exp08/screenshots/2-as-lab-user.png}{Session of lab\_user: allowed and denied statements}
+
+\subsection{REVOKE and DROP USER}
+\begin{sql}
+REVOKE INSERT ON lab8_bank.* FROM 'lab_user'@'localhost';
+DROP USER 'lab_user'@'localhost';
+\end{sql}
+\shot{exp08/screenshots/3-revoke.png}{After REVOKE only SELECT is left}
+\shot{exp08/screenshots/4-drop-user.png}{DROP USER removes the login and its grants (error 1141 proves it is gone)}
+
+\subsection{Autocommit and ROLLBACK}
+\shot{exp08/screenshots/5-autocommit.png}{With autocommit on, ROLLBACK cannot undo the UPDATE: the balance stays 13000}
+
+\subsection{COMMIT and ROLLBACK}
+A transfer of Rs 5000 from account 1001 to 1002 is two UPDATEs inside one transaction, then COMMIT.
+\begin{sql}
+START TRANSACTION;
+UPDATE Account SET Balance = Balance - 5000 WHERE AccNo = 1001;
+UPDATE Account SET Balance = Balance + 5000 WHERE AccNo = 1002;
+COMMIT;
+\end{sql}
+\shot{exp08/screenshots/6-commit.png}{Both updates become permanent together at COMMIT}
+\shot{exp08/screenshots/7-rollback.png}{A DELETE inside a transaction is undone by ROLLBACK: row 1003 is back}
+
+\subsection{SAVEPOINT}
+\begin{sql}
+SAVEPOINT after_insert;
+...
+ROLLBACK TO after_update;      -- undoes only the DELETE
+ROLLBACK TO after_insert;      -- also undoes the UPDATE, keeps the INSERT
+RELEASE SAVEPOINT after_insert;
+COMMIT;
+\end{sql}
+\shot{exp08/screenshots/8-savepoint.png}{INSERT, UPDATE and DELETE with a savepoint after the first two}
+\shot{exp08/screenshots/9-rollback-to-savepoint.png}{ROLLBACK TO goes back step by step; the INSERT of 1004 survives and is committed}
+
+\subsection{DDL causes an implicit commit}
+\shot{exp08/screenshots/10-ddl-implicit-commit.png}{CREATE TABLE inside the transaction commits the UPDATE first, so ROLLBACK cannot undo it (balance stays 1.00)}
+
+\begin{examtip}{Savepoints}
+ROLLBACK TO a savepoint deletes every savepoint created after it, but keeps the transaction
+open. A plain ROLLBACK or COMMIT ends the transaction and removes all savepoints.
+\end{examtip}
+
+%======================================================================
+\section{Viva questions}
+\begin{enumerate}[leftmargin=*,itemsep=0.6em]
+\vq{What is DCL? Name its commands.}
+{Data Control Language, used to control access to data. GRANT gives privileges and REVOKE takes
+them back.}
+\vq{What is TCL? Name its commands.}
+{Transaction Control Language, used to manage transactions. COMMIT, ROLLBACK and SAVEPOINT (also
+START TRANSACTION and RELEASE SAVEPOINT in MySQL).}
+\vq{How do you create a user and give it only read access?}
+{\texttt{CREATE USER 'u'@'localhost' IDENTIFIED BY 'pw';} then \texttt{GRANT SELECT ON db.* TO
+'u'@'localhost';}}
+\vq{How do you see the privileges of a user?}
+{\texttt{SHOW GRANTS FOR 'u'@'localhost';}}
+\vq{Difference between REVOKE and DROP USER?}
+{REVOKE removes some or all privileges but the user can still log in. DROP USER deletes the user
+account completely.}
+\vq{What is WITH GRANT OPTION?}
+{It lets the receiving user give the same privilege to other users.}
+\vq{What is a transaction?}
+{A group of SQL statements treated as one unit of work. Either all of them are applied or none is.}
+\vq{Explain the ACID properties.}
+{Atomicity (all or nothing), Consistency (valid state to valid state), Isolation (concurrent
+transactions do not disturb each other), Durability (committed data survives failures).}
+\vq{Difference between COMMIT and ROLLBACK?}
+{COMMIT makes the changes of the transaction permanent. ROLLBACK cancels them and returns to the
+state at the start of the transaction.}
+\vq{What is a SAVEPOINT? Why is it useful?}
+{A named marker inside a transaction. \texttt{ROLLBACK TO name} undoes only the work after the
+marker, so a long transaction does not have to be redone from the start.}
+\vq{What is autocommit? What is its default in MySQL?}
+{In autocommit mode every statement is committed immediately. It is ON by default, so a change
+cannot be rolled back unless you first use START TRANSACTION or \texttt{SET autocommit = 0}.}
+\vq{Can DDL statements be rolled back?}
+{No. CREATE, ALTER, DROP and TRUNCATE cause an implicit commit, so they and the earlier work of
+the transaction are permanent.}
+\end{enumerate}
+
+%======================================================================
+\section{Conclusion (sample)}
+We created a user with CREATE USER, gave it SELECT and INSERT with GRANT, and saw that UPDATE and
+DELETE were denied until privileges were granted. We then took INSERT back with REVOKE and
+removed the user with DROP USER. For TCL we used START TRANSACTION, COMMIT, ROLLBACK and
+SAVEPOINT on an Account table, saw that autocommit saves every statement by default and that DDL
+commits implicitly, and learned how transactions keep data consistent through the ACID properties.

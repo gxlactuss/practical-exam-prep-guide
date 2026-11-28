@@ -1,0 +1,26 @@
+mysql> SELECT StudentName FROM Student WHERE StudentName LIKE '_m%';
++--------------+
+| StudentName  |
++--------------+
+| Amit Sharma  |
+| Aman Verma   |
+| Imran Shaikh |
+| Omkar Jadhav |
++--------------+
+4 rows in set (0.000 sec)
+
+mysql> SELECT StudentName FROM Student WHERE StudentName NOT LIKE 'A%';
++----------------+
+| StudentName    |
++----------------+
+| Priya Nair     |
+| Rohan Patil    |
+| Sneha Kulkarni |
+| Imran Shaikh   |
+| Kabir Khan     |
+| Neha Joshi     |
+| Fatima Ansari  |
+| Omkar Jadhav   |
+| Vikram Singh   |
++----------------+
+9 rows in set (0.000 sec)

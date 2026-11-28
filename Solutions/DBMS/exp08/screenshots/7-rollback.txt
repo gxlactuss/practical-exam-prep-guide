@@ -1,0 +1,27 @@
+mysql> START TRANSACTION;
+Query OK, 0 rows affected (0.000 sec)
+
+mysql> DELETE FROM Account WHERE AccNo = 1003;
+Query OK, 1 row affected (0.000 sec)
+
+mysql> SELECT AccNo, Holder FROM Account;
++-------+-------------+
+| AccNo | Holder      |
++-------+-------------+
+|  1001 | Amit Sharma |
+|  1002 | Priya Nair  |
++-------+-------------+
+2 rows in set (0.000 sec)
+
+mysql> ROLLBACK;
+Query OK, 0 rows affected (0.000 sec)
+
+mysql> SELECT AccNo, Holder FROM Account;
++-------+-------------+
+| AccNo | Holder      |
++-------+-------------+
+|  1001 | Amit Sharma |
+|  1002 | Priya Nair  |
+|  1003 | Rohan Mehta |
++-------+-------------+
+3 rows in set (0.000 sec)

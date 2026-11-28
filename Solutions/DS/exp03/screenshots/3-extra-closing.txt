@@ -1,0 +1,7 @@
+$ ./brackets
+Enter expression: (T1+T2))
+'(' at position 1: push, stack size 1
+')' at position 7: match, pop, stack size 0
+')' at position 8: stack empty, no opening bracket
+
+(T1+T2)) is NOT BALANCED

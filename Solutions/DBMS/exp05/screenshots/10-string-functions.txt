@@ -1,0 +1,33 @@
+mysql> SELECT StudentName, UPPER(StudentName) AS Upper_Name, LOWER(StudentName) AS Lower_Name,
+    ->        LENGTH(StudentName) AS Name_Length
+    -> FROM Student WHERE StudentID <= 3;
++-------------+-------------+-------------+-------------+
+| StudentName | Upper_Name  | Lower_Name  | Name_Length |
++-------------+-------------+-------------+-------------+
+| Amit Sharma | AMIT SHARMA | amit sharma |          11 |
+| Aman Verma  | AMAN VERMA  | aman verma  |          10 |
+| Priya Nair  | PRIYA NAIR  | priya nair  |          10 |
++-------------+-------------+-------------+-------------+
+3 rows in set (0.000 sec)
+
+mysql> SELECT CONCAT(StudentName, ' - ', Email) AS Student_Details FROM Student WHERE StudentID <= 3;
++-----------------------------+
+| Student_Details             |
++-----------------------------+
+| Amit Sharma - amit@kjsit.in |
+| Aman Verma - aman@kjsit.in  |
+| Priya Nair - priya@kjsit.in |
++-----------------------------+
+3 rows in set (0.000 sec)
+
+mysql> SELECT StudentName, SUBSTRING(StudentName, 1, 4) AS Short_Name,
+    ->        LEFT(StudentName, 3) AS First_Three, RIGHT(StudentName, 3) AS Last_Three
+    -> FROM Student WHERE StudentID <= 3;
++-------------+------------+-------------+------------+
+| StudentName | Short_Name | First_Three | Last_Three |
++-------------+------------+-------------+------------+
+| Amit Sharma | Amit       | Ami         | rma        |
+| Aman Verma  | Aman       | Ama         | rma        |
+| Priya Nair  | Priy       | Pri         | air        |
++-------------+------------+-------------+------------+
+3 rows in set (0.000 sec)

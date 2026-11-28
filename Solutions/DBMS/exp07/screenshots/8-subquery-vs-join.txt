@@ -1,0 +1,31 @@
+mysql> SELECT EmpName FROM Employee
+    -> WHERE Department IN (SELECT DeptName FROM Department);
++--------------+
+| EmpName      |
++--------------+
+| Amit Sharma  |
+| Neha Joshi   |
+| Rahul Verma  |
+| Priya Nair   |
+| Sandeep Rao  |
+| Kavita Patil |
+| Rohan Mehta  |
+| Anita Desai  |
++--------------+
+8 rows in set (0.000 sec)
+
+mysql> SELECT E.EmpName
+    -> FROM Employee E JOIN Department D ON E.Department = D.DeptName;
++--------------+
+| EmpName      |
++--------------+
+| Amit Sharma  |
+| Neha Joshi   |
+| Rahul Verma  |
+| Priya Nair   |
+| Sandeep Rao  |
+| Kavita Patil |
+| Rohan Mehta  |
+| Anita Desai  |
++--------------+
+8 rows in set (0.000 sec)

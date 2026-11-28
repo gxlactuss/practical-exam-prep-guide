@@ -1,0 +1,225 @@
+\chapter{Experiment 5: Circular Queue using an array}\label{exp:ds5}
+
+\section*{Aim and problem}
+\textbf{Aim:} Implement a Circular Queue using an array.
+
+\textbf{Case study:} The manual gives theory only for this experiment, so we continue the
+Climate Intelligence for Heatwave Monitoring case from Experiment~\ref{exp:ds4}. Weather
+observations from the stations are kept in a fixed buffer. When the front observations have been
+processed, their cells must be reused for new observations. Show \texttt{enqueue},
+\texttt{dequeue}, \texttt{peek} and \texttt{display}.
+
+%======================================================================
+\section{Basic concepts}
+
+\subsection{Why a circular queue}
+In Experiment~\ref{exp:ds4} the linear queue became ``full'' while cells at the start were free.
+Imagine a round table with 4 seats instead of a row of 4 chairs. When the person at seat 0 leaves,
+the next new person can take seat 0, even though the previous person sat at seat 3. The last seat
+is joined to the first.
+
+\begin{definition}{Circular queue}
+A \textbf{circular queue} is a queue (FIFO) in which the last position of the array is connected
+back to the first position, so the array is used as a ring. It is also called a
+\textbf{ring buffer}.
+\end{definition}
+
+\subsection{Array representation and the modulo trick}
+Same variables as before: \texttt{QUEUE[MAX]}, \texttt{FRONT}, \texttt{REAR}, both $-1$ at start.
+The only change is how an index moves forward. Instead of $\text{REAR}+1$ we use
+\[
+\text{REAR} = (\text{REAR} + 1)\ \%\ \text{MAX}
+\]
+so after index MAX$-$1 the next index is 0. FRONT moves the same way.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+\textbf{Condition} & \textbf{Test} \\
+\midrule
+Empty & \texttt{FRONT == -1} \\
+Full & \texttt{(REAR + 1) \% MAX == FRONT} \\
+First insertion & FRONT = REAR = 0 \\
+Enqueue & REAR = (REAR + 1) \% MAX, then store \\
+Dequeue & read QUEUE[FRONT], then FRONT = (FRONT + 1) \% MAX \\
+Dequeue of the only element & FRONT = REAR = $-1$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{note}{Correction to the lab manual}
+The manual says that on dequeue ``the value of front gets decremented by 1''. That is wrong.
+On dequeue FRONT is \emph{incremented}, with wrap-around: FRONT = (FRONT + 1) \% MAX. FRONT
+moves forward because the oldest element is at FRONT and it has just been removed, so the next
+oldest one is at the next index. Decrementing would point FRONT at an already removed (or
+invalid) cell.
+\end{note}
+
+\begin{center}
+\begin{tikzpicture}[
+  s/.style={draw,minimum width=1.7cm,minimum height=0.7cm,font=\small,inner sep=1pt},
+  ring/.style={circle,draw,minimum size=1.6cm,font=\scriptsize,align=center}]
+% ring picture, MAX = 4, front = 2, rear = 1 after wrap-around
+\node[ring,fill=blue!12] (r0) at (90:2.2) {[0]\\Jalgaon};
+\node[ring,fill=blue!12] (r1) at (0:2.2) {[1]\\Akola};
+\node[ring,fill=blue!12] (r2) at (270:2.2) {[2]\\Nagpur};
+\node[ring,fill=blue!12] (r3) at (180:2.2) {[3]\\Nashik};
+\draw[->,gray] (r2) to[bend right=25] (r3);
+\draw[->,gray] (r3) to[bend right=25] (r0);
+\draw[->,gray] (r0) to[bend right=25] (r1);
+\node[font=\small] (f) at (-2.3,-3.2) {FRONT = 2};
+\draw[->] (f) -- (r2.south west);
+\node[font=\small] (r) at (3.4,1.4) {REAR = 1};
+\draw[->] (r) -- (r1.north east);
+\node[font=\small,align=center] at (0,0) {MAX = 4\\full};
+\end{tikzpicture}
+\end{center}
+The ring above is the state at the end of screenshot 2: the queue went 2, 3, 0, 1 in order, and
+index 0 and 1 were reused after Mumbai and Pune were processed.
+
+\subsection{Full and empty: why one condition is not enough}
+When the queue is full, REAR is just one step behind FRONT, so
+\texttt{(REAR + 1) \% MAX == FRONT}. We detect \textbf{empty} using \texttt{FRONT == -1}, which is
+why we reset both pointers to $-1$ when the last element is removed. Without that reset, an empty
+and a full queue could look the same (FRONT and REAR next to each other).
+
+\subsection{Linear vs circular queue}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X X}
+\toprule
+ & \textbf{Linear queue} & \textbf{Circular queue} \\
+\midrule
+Index movement & REAR + 1, FRONT + 1 & (REAR + 1) \% MAX, (FRONT + 1) \% MAX \\
+Full condition & REAR $=$ MAX$-1$ & (REAR + 1) \% MAX $=$ FRONT \\
+Empty condition & FRONT $=-1$ & FRONT $=-1$ \\
+Freed cells reused & No, space is wasted & Yes, REAR wraps to index 0 \\
+Memory use & Poor after many dequeues & Full capacity of the array \\
+Complexity of enqueue, dequeue & $O(1)$ & $O(1)$ \\
+Implementation & Simpler & Slightly harder (modulo) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Applications}
+Ring buffers for keyboard and network input, CPU round robin scheduling, traffic light cycles,
+audio and video streaming buffers, and keeping the latest N sensor readings.
+
+%======================================================================
+\section{Algorithm (lab manual)}
+The manual gives the steps in words. In algorithm form (with the FRONT correction):
+
+\begin{algorithm}[H]
+\caption{CQ-ENQUEUE(QUEUE, FRONT, REAR, MAX, ITEM)}
+\begin{algorithmic}[1]
+\If{(REAR + 1) \% MAX = FRONT} \State Print ``Overflow'' \Comment{queue is full}
+\Else
+  \If{FRONT = $-1$} \State FRONT $\gets$ 0; REAR $\gets$ 0 \Comment{first element}
+  \Else \State REAR $\gets$ (REAR + 1) \% MAX
+  \EndIf
+  \State QUEUE[REAR] $\gets$ ITEM
+  \State Print ITEM ``inserted''
+\EndIf
+\State Exit
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{CQ-DEQUEUE(QUEUE, FRONT, REAR, MAX)}
+\begin{algorithmic}[1]
+\If{FRONT = $-1$} \State Print ``Underflow'' \Comment{queue is empty}
+\Else
+  \State ITEM $\gets$ QUEUE[FRONT]
+  \If{FRONT = REAR} \State FRONT $\gets -1$; REAR $\gets -1$ \Comment{only one element}
+  \Else \State FRONT $\gets$ (FRONT + 1) \% MAX
+  \EndIf
+  \State Print ITEM ``deleted''
+\EndIf
+\State Exit
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{PEEK:} if FRONT = $-1$ print ``Queue is empty'', else print QUEUE[FRONT].\\
+\textbf{DISPLAY:} if FRONT = $-1$ print ``Queue is empty''. Else start at $i$ = FRONT and print
+QUEUE[$i$]; stop when $i$ = REAR, otherwise $i \gets (i+1)\ \%\ \text{MAX}$.
+
+%======================================================================
+\section{Dry run}
+MAX = 4. This is exactly the run in screenshot 2.
+\begin{center}
+\small
+\begin{tabular}{l c c l l}
+\toprule
+\textbf{Operation} & \textbf{FRONT} & \textbf{REAR} & \textbf{Cells [0] [1] [2] [3]} & \textbf{Message} \\
+\midrule
+start & $-1$ & $-1$ & \_ \_ \_ \_ & \\
+enqueue(Mumbai) & 0 & 0 & Mum \_ \_ \_ & added at 0 \\
+enqueue(Pune) & 0 & 1 & Mum Pun \_ \_ & added at 1 \\
+enqueue(Nagpur) & 0 & 2 & Mum Pun Nag \_ & added at 2 \\
+enqueue(Nashik) & 0 & 3 & Mum Pun Nag Nas & added at 3 (full) \\
+dequeue() & 1 & 3 & \_ Pun Nag Nas & Mumbai processed \\
+dequeue() & 2 & 3 & \_ \_ Nag Nas & Pune processed \\
+enqueue(Jalgaon) & 2 & 0 & Jal \_ Nag Nas & REAR wraps: (3+1)\%4 = 0 \\
+enqueue(Akola) & 2 & 1 & Jal Ako Nag Nas & REAR = (0+1)\%4 = 1 \\
+enqueue(Satara) & 2 & 1 & unchanged & Overflow: (1+1)\%4 = 2 = FRONT \\
+\bottomrule
+\end{tabular}
+\end{center}
+The linear queue of Experiment~\ref{exp:ds4} would have refused the Jalgaon enqueue.
+
+%======================================================================
+\section{Program}
+File: \texttt{Solutions/DS/exp05/circular\_queue.c}. Compile and run:
+\texttt{gcc circular\_queue.c -o circular\_queue} then \texttt{./circular\_queue}. MAX is 4 so wrap-around is easy to show.
+\lstinputlisting[style=cstyle]{../../Solutions/DS/exp05/circular_queue.c}
+
+%======================================================================
+\section{Output}
+Screenshots of real runs (inputs typed after each prompt).
+\shot{exp05/screenshots/1-fill-and-overflow.png}{Enqueue until all 4 slots are used; the fifth enqueue gives overflow}
+\shot{exp05/screenshots/2-wrap-around.png}{Dequeue two, then enqueue two more: they go to indexes 0 and 1 (wrap-around), display shows front = 2, rear = 1}
+\shot{exp05/screenshots/3-reset-and-underflow.png}{Empty the queue (pointers reset to $-1$), underflow and empty peek, then enqueue again at index 0}
+
+%======================================================================
+\section{Viva questions}
+\begin{enumerate}[leftmargin=*,itemsep=0.6em]
+\vq{What is a circular queue?}
+{A FIFO queue in which the last array position is connected to the first, so the array behaves
+like a ring. It is also called a ring buffer.}
+\vq{Why do we need a circular queue?}
+{A linear queue wastes the cells freed by dequeue and can show full while it has free cells. A
+circular queue reuses them by wrapping REAR to index 0.}
+\vq{What is the full condition?}
+{\texttt{(REAR + 1) \% MAX == FRONT}.}
+\vq{What is the empty condition?}
+{\texttt{FRONT == -1}.}
+\vq{How does the pointer wrap around?}
+{By the modulo operator: REAR = (REAR + 1) \% MAX. When REAR is MAX$-$1 the result is 0.}
+\vq{What happens to FRONT on dequeue?}
+{It moves forward: FRONT = (FRONT + 1) \% MAX. (The lab manual says ``decremented'', which is a
+mistake.)}
+\vq{What is done when the last element is deleted?}
+{FRONT and REAR are reset to $-1$, so the queue is empty again.}
+\vq{Why is the empty state not tested using FRONT == REAR?}
+{FRONT equals REAR also when exactly one element is present. That is why $-1$ is used for empty.}
+\vq{Can a circular queue with an array of size MAX hold MAX elements?}
+{Yes, with the $-1$ method used here all MAX cells are usable. Some versions that have no
+$-1$ marker keep one cell empty to tell full from empty.}
+\vq{What is the time complexity of enqueue and dequeue?}
+{$O(1)$ for both.}
+\vq{Difference between linear and circular queue?}
+{Linear: REAR only moves right, freed cells are wasted, full when REAR = MAX$-$1. Circular: indexes
+wrap with modulo, freed cells are reused, full when (REAR+1)\%MAX = FRONT.}
+\vq{Give applications of a circular queue.}
+{CPU round robin scheduling, keyboard and network buffers, streaming buffers, traffic lights, and
+keeping the latest N readings of a sensor.}
+\end{enumerate}
+
+%======================================================================
+\section{Conclusion (sample)}
+We implemented a circular queue using an array. FRONT and REAR start at $-1$, both move forward
+with the modulo operator, the queue is full when (REAR + 1) \% MAX equals FRONT, and both pointers
+are reset to $-1$ when the last element is removed. In the heatwave case study, new observations
+reused the cells of observations that were already processed, which a linear queue cannot do.
+Enqueue and dequeue stay $O(1)$. Note that FRONT is incremented, not decremented, on dequeue.

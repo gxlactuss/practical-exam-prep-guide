@@ -1,0 +1,269 @@
+\chapter{Experiment 5: Simple queries and string manipulation}\label{exp:db5}
+
+\section*{Aim and objective}
+\textbf{Aim:} Perform simple queries and string manipulation operations using SQL.
+
+\textbf{Objective:} Use SELECT with comparison, arithmetic, logical, pattern matching, range and NULL
+operators. Use ORDER BY, AS, DISTINCT, GROUP BY and HAVING, and the built-in string functions.
+
+\textbf{Case study:} the college \texttt{Student} table. Here it has \texttt{StudentID, StudentName,
+Gender, Email, Age, Fees, DeptID}, 12 rows, two missing emails and one student with no department, so
+that NULL cases show up.
+
+%======================================================================
+\section{Basic concepts}
+
+\subsection{SELECT and the clauses around it}
+\texttt{SELECT} picks columns, \texttt{WHERE} picks rows. Everything else in this experiment is an
+extra clause or operator that sharpens the choice, sorts it, or summarises it.
+
+\begin{sql}
+SELECT [DISTINCT] columns | expressions [AS alias]
+FROM   table
+[WHERE    row condition]
+[GROUP BY columns]
+[HAVING   group condition]
+[ORDER BY columns [ASC | DESC]];
+\end{sql}
+
+\begin{keyidea}{Logical order of execution}
+We write SELECT first, but MySQL works in this order: \textbf{FROM} (find the table), \textbf{WHERE}
+(keep matching rows), \textbf{GROUP BY} (make groups), \textbf{HAVING} (keep matching groups),
+\textbf{SELECT} (compute columns and aliases), \textbf{ORDER BY} (sort). This one fact explains
+why WHERE cannot use aggregates (no groups exist yet) and why HAVING can.
+\end{keyidea}
+
+\subsection{Operators}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+\textbf{Group} & \textbf{Operators} \\
+\midrule
+Comparison & \texttt{=}, \texttt{<>} or \texttt{!=}, \texttt{>}, \texttt{<}, \texttt{>=}, \texttt{<=} \\
+Arithmetic & \texttt{+}, \texttt{-}, \texttt{*}, \texttt{/}, \texttt{\%} (modulus, the remainder) \\
+Logical & AND (all true), OR (at least one true), NOT (reverses), XOR (exactly one true) \\
+List and range & IN, NOT IN, BETWEEN, NOT BETWEEN \\
+Pattern & LIKE, NOT LIKE \\
+NULL test & IS NULL, IS NOT NULL \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{LIKE and the two wildcards}
+\begin{center}
+\small
+\begin{tabular}{l l l}
+\toprule
+\textbf{Wildcard} & \textbf{Meaning} & \textbf{Example} \\
+\midrule
+\texttt{\%} & zero or more characters & \texttt{'A\%'} starts with A, \texttt{'\%a'} ends with a, \texttt{'\%an\%'} contains an \\
+\texttt{\_} & exactly one character & \texttt{'\_m\%'} second letter is m \\
+\bottomrule
+\end{tabular}
+\end{center}
+LIKE in MySQL is case insensitive with the default collation, so \texttt{'\%an\%'} also matches
+``Anjali''.
+
+\subsection{IN, BETWEEN and NULL}
+\begin{itemize}
+\item \texttt{DeptID IN (101, 102)} is shorthand for \texttt{DeptID = 101 OR DeptID = 102}.
+\item \texttt{Age BETWEEN 18 AND 21} is \texttt{Age >= 18 AND Age <= 21}: both ends are included.
+\item NULL means ``unknown''. Any comparison with NULL is neither true nor false, so
+\texttt{Email = NULL} never matches anything. Use \texttt{IS NULL}.
+\end{itemize}
+
+\begin{mistake}{NOT IN and NULL}
+If the list or the column contains NULL, \texttt{NOT IN} can return no row for that NULL. Student 12 has
+no DeptID, so \texttt{DeptID NOT IN (101, 102)} does not return Vikram, even though NULL is not 101 or
+102. Add \texttt{OR DeptID IS NULL} if you want him.
+\end{mistake}
+
+\subsection{ORDER BY, AS and DISTINCT}
+\begin{itemize}
+\item \textbf{ORDER BY} sorts the result. ASC (smallest first) is the default, DESC reverses. With
+several columns, the later ones only break ties in the earlier ones: \texttt{ORDER BY DeptID ASC,
+Age DESC}.
+\item \textbf{AS} gives a column or expression a temporary name in the output. The table is not
+changed. \texttt{AS} is optional but clearer.
+\item \textbf{DISTINCT} removes duplicate rows from the result. With several columns it removes
+duplicate \emph{combinations}.
+\end{itemize}
+
+\subsection{Aggregate functions, GROUP BY and HAVING}
+An aggregate function turns many rows into one value.
+\begin{center}
+\small
+\begin{tabular}{l l}
+\toprule
+\textbf{Function} & \textbf{Returns} \\
+\midrule
+COUNT(*) & number of rows \\
+COUNT(col) & number of rows where col is not NULL \\
+SUM(col), AVG(col) & total and average (NULLs ignored) \\
+MAX(col), MIN(col) & largest and smallest value \\
+\bottomrule
+\end{tabular}
+\end{center}
+\texttt{GROUP BY} splits the rows into groups with the same value and gives one result row per group.
+Every plain column in SELECT must be in the GROUP BY. \texttt{HAVING} then filters the groups.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X X}
+\toprule
+ & \textbf{WHERE} & \textbf{HAVING} \\
+\midrule
+Filters & Individual rows & Groups \\
+Runs & Before GROUP BY & After GROUP BY \\
+Aggregates (COUNT, AVG ...) & Not allowed & Allowed \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Use WHERE for anything that can be decided row by row (it is cheaper, fewer rows to group), and
+HAVING only for conditions on aggregates.
+
+\subsection{String functions}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule
+\textbf{Function} & \textbf{Example} & \textbf{Result} \\
+\midrule
+UPPER(s), LOWER(s) & \texttt{UPPER('Amit')} & AMIT \\
+LENGTH(s) & \texttt{LENGTH('Amit')} & 4 (bytes) \\
+CHAR\_LENGTH(s) & \texttt{CHAR\_LENGTH('Amit')} & 4 (characters) \\
+CONCAT(a, b, ...) & \texttt{CONCAT('Amit', '-', 'IT')} & Amit-IT (NULL if any part is NULL) \\
+SUBSTRING(s, start, len) & \texttt{SUBSTRING('Amit Sharma', 1, 4)} & Amit (positions start at 1) \\
+LEFT(s, n), RIGHT(s, n) & \texttt{RIGHT('Amit', 2)} & it \\
+TRIM(s) & \texttt{TRIM('  Amit  ')} & Amit (spaces at both ends removed) \\
+REPLACE(s, old, new) & \texttt{REPLACE('Amit', 'A', 'a')} & amit \\
+INSTR(s, sub) & \texttt{INSTR('Amit Sharma', 'Sh')} & 6 (position, 0 if absent) \\
+LPAD(s, n, pad) & \texttt{LPAD(7, 4, '0')} & 0007 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{note}{LENGTH vs CHAR\_LENGTH}
+LENGTH counts bytes and CHAR\_LENGTH counts characters. They differ for non English letters in
+utf8: ``\'e'' is 2 bytes but 1 character. For plain English names both give the same number.
+\end{note}
+
+\begin{note}{MySQL 5.6 vs newer}
+Everything in this experiment works the same on MySQL 5.6 as on the newer server used for the
+screenshots. Only the wording of the output header (for example the time shown as
+\texttt{0.000 sec}) differs.
+\end{note}
+
+%======================================================================
+\section{Queries}
+File: \texttt{Solutions/DBMS/exp05/exp05.sql}. The database is \texttt{lab5\_college}. The Student
+table is created and filled first, then the queries are grouped by topic, one screenshot each.
+
+\subsection{Comparison, AND and OR}
+\begin{sql}
+SELECT StudentName, Age FROM Student WHERE Age > 21;
+SELECT StudentName, DeptID FROM Student WHERE DeptID <> 101 AND Age >= 21;
+SELECT StudentName, DeptID, Age FROM Student WHERE DeptID = 104 OR Age = 18;
+\end{sql}
+\shot{exp05/screenshots/1-comparison-logical.png}{Comparison and logical operators}
+
+\subsection{NOT, XOR, IN and NOT IN}
+XOR keeps a row only when exactly one side is true. Kabir (23, department 104) has Age > 20 true and
+DeptID = 103 false, so he is kept. Fatima (21, department 103) has both true, so she is dropped.
+\shot{exp05/screenshots/2-not-xor-in.png}{NOT, XOR, IN and NOT IN combined with other conditions}
+
+\subsection{LIKE and NOT LIKE}
+\begin{sql}
+SELECT StudentName FROM Student WHERE StudentName LIKE 'A%';    -- starts with A
+SELECT StudentName FROM Student WHERE StudentName LIKE '%a';    -- ends with a
+SELECT StudentName FROM Student WHERE StudentName LIKE '%an%';  -- contains an
+SELECT StudentName FROM Student WHERE StudentName LIKE '_m%';   -- second letter m
+SELECT StudentName FROM Student WHERE StudentName NOT LIKE 'A%';
+\end{sql}
+\shot{exp05/screenshots/3-like.png}{Pattern matching with \%}
+\shot{exp05/screenshots/4-like-underscore.png}{The single character wildcard and NOT LIKE}
+
+\subsection{Arithmetic operators}
+\begin{sql}
+SELECT StudentName, Fees, Fees + 500 AS Updated_Fees, Fees * 2 AS Double_Fees FROM Student ...;
+SELECT StudentID, StudentID % 2 AS Remainder FROM Student ...;
+\end{sql}
+\shot{exp05/screenshots/5-arithmetic.png}{Arithmetic in the SELECT list, named with AS}
+
+\subsection{BETWEEN and NULL tests}
+\texttt{Email = NULL} returns an empty set, while \texttt{Email IS NULL} finds Rohan and Kabir.
+\shot{exp05/screenshots/6-between-null.png}{BETWEEN, NOT BETWEEN, IS NULL, the wrong =NULL and IS NOT NULL}
+
+\subsection{ORDER BY, AS and DISTINCT}
+\shot{exp05/screenshots/7-order-alias-distinct.png}{Sort by one and two columns, aliases, DISTINCT on one and two columns. Note that DISTINCT keeps one NULL row}
+
+\subsection{GROUP BY with aggregate functions}
+\begin{sql}
+SELECT DeptID, COUNT(*) AS Total_Students FROM Student GROUP BY DeptID;
+SELECT DeptID, SUM(Fees), AVG(Age), MAX(Age), MIN(Age) FROM Student GROUP BY DeptID;
+SELECT COUNT(*), COUNT(Email), COUNT(DeptID) FROM Student;
+\end{sql}
+The student with no department forms a group of his own (DeptID NULL). COUNT(*) gives 12 but
+COUNT(Email) gives 10, because COUNT(column) skips NULLs.
+\shot{exp05/screenshots/8-group-by.png}{One result row per department, and the difference between COUNT(*) and COUNT(column)}
+
+\subsection{HAVING and WHERE together}
+\begin{sql}
+SELECT DeptID, COUNT(*) FROM Student GROUP BY DeptID HAVING COUNT(*) > 2;
+SELECT DeptID, COUNT(*) FROM Student WHERE Age >= 20 GROUP BY DeptID HAVING COUNT(*) >= 2;
+\end{sql}
+In the second query WHERE first keeps students aged 20 or more, then GROUP BY forms the groups and
+HAVING keeps the groups with two or more students.
+\shot{exp05/screenshots/9-having.png}{HAVING on groups, WHERE plus HAVING, and a full query with GROUP BY on two columns and ORDER BY}
+
+\subsection{String functions}
+\shot{exp05/screenshots/10-string-functions.png}{UPPER, LOWER, LENGTH, CONCAT, SUBSTRING, LEFT and RIGHT}
+
+\subsection{TRIM, REPLACE and a few more}
+\shot{exp05/screenshots/11-trim-replace.png}{TRIM removes 6 spaces (17 to 11 characters). REPLACE changes only rows that contain the text. CHAR\_LENGTH vs LENGTH, then INSTR and LPAD}
+
+%======================================================================
+\section{Viva questions}
+\begin{enumerate}[leftmargin=*,itemsep=0.6em]
+\vq{Difference between WHERE and HAVING?}
+{WHERE filters rows before grouping and cannot use aggregate functions. HAVING filters groups after
+GROUP BY and can use COUNT, SUM, AVG and so on.}
+\vq{In what order does MySQL execute a query?}
+{FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY. That is why an alias defined in SELECT can be used
+in ORDER BY but not in WHERE.}
+\vq{What do the wildcards \% and \_ mean in LIKE?}
+{\% matches zero or more characters, \_ matches exactly one. \texttt{'A\%'} starts with A,
+\texttt{'\_m\%'} has m as the second letter.}
+\vq{Why does \texttt{WHERE Email = NULL} return nothing?}
+{NULL means unknown, and a comparison with NULL is never true. Use \texttt{IS NULL} or
+\texttt{IS NOT NULL}.}
+\vq{Is BETWEEN inclusive?}
+{Yes, both end values are included. \texttt{BETWEEN 18 AND 21} equals \texttt{>= 18 AND <= 21}.}
+\vq{What is the difference between IN and OR?}
+{None in result: \texttt{IN (101, 102)} is shorthand for \texttt{= 101 OR = 102}. IN is shorter and
+easier to read for long lists.}
+\vq{What does XOR do?}
+{It is true when exactly one of the two conditions is true. If both are true or both are false, the
+row is not selected.}
+\vq{Difference between COUNT(*) and COUNT(column)?}
+{COUNT(*) counts all rows. COUNT(column) counts only the rows where that column is not NULL.}
+\vq{What does DISTINCT do on two columns?}
+{It removes duplicate combinations of the two columns, not duplicates in each column separately.}
+\vq{How do you sort by two columns?}
+{List them in ORDER BY: \texttt{ORDER BY DeptID ASC, Age DESC}. The second column sorts rows that
+tie on the first. ASC is the default.}
+\vq{Can a column in SELECT be missing from GROUP BY?}
+{Only if it is inside an aggregate function. Otherwise MySQL (with ONLY\_FULL\_GROUP\_BY, the default
+in 5.7 and later) gives an error, because it would not know which row's value to show.}
+\vq{Difference between LENGTH and CHAR\_LENGTH? What do TRIM and REPLACE do?}
+{LENGTH counts bytes, CHAR\_LENGTH counts characters. TRIM removes leading and trailing spaces.
+REPLACE(s, old, new) swaps every occurrence of old with new.}
+\end{enumerate}
+
+%======================================================================
+\section{Conclusion (sample)}
+We retrieved data from the Student table using comparison, arithmetic, logical, LIKE, IN, BETWEEN and
+NULL operators. We sorted results with ORDER BY, renamed columns with AS, removed duplicates with
+DISTINCT, and summarised data with GROUP BY and the aggregate functions, filtering groups with
+HAVING. We also used the string functions UPPER, LOWER, LENGTH, CONCAT, SUBSTRING, LEFT, RIGHT, TRIM
+and REPLACE, and learned that WHERE filters rows before grouping while HAVING filters the groups.

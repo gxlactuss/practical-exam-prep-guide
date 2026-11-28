@@ -1,0 +1,9 @@
+$ ./brackets
+Enter expression: {(T1+T2)*[T3
+'{' at position 1: push, stack size 1
+'(' at position 2: push, stack size 2
+')' at position 8: match, pop, stack size 1
+'[' at position 10: push, stack size 2
+End of expression: 2 bracket(s) not closed, top is '['
+
+{(T1+T2)*[T3 is NOT BALANCED

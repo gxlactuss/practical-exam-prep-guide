@@ -1,0 +1,24 @@
+mysql> SET SQL_SAFE_UPDATES = 1;
+Query OK, 0 rows affected (0.001 sec)
+
+mysql> UPDATE Student SET Age = Age + 1 WHERE StudentName = 'Amit Sharma';
+ERROR 1175 (HY000): You are using safe update mode and you tried to update a table without a WHERE that uses a KEY column. 
+mysql> SET SQL_SAFE_UPDATES = 0;
+Query OK, 0 rows affected (0.000 sec)
+
+mysql> DELETE FROM Department WHERE DeptID = 101;
+ERROR 1451 (23000): Cannot delete or update a parent row: a foreign key constraint fails (`lab4_college`.`student`, CONSTRAINT `student_ibfk_1` FOREIGN KEY (`DeptID`) REFERENCES `department` (`DeptID`))
+mysql> INSERT INTO Student (StudentID, StudentName, DeptID) VALUES (9, 'Test', 999);
+ERROR 1452 (23000): Cannot add or update a child row: a foreign key constraint fails (`lab4_college`.`student`, CONSTRAINT `student_ibfk_1` FOREIGN KEY (`DeptID`) REFERENCES `department` (`DeptID`))
+mysql> DELETE FROM Department WHERE DeptID = 104;
+Query OK, 1 row affected (0.001 sec)
+
+mysql> SELECT * FROM Department;
++--------+------------------------+--------------+
+| DeptID | DeptName               | Location     |
++--------+------------------------+--------------+
+|    101 | Computer Engineering   | Main Campus  |
+|    102 | Information Technology | Main Campus  |
+|    103 | Electronics            | North Campus |
++--------+------------------------+--------------+
+3 rows in set (0.000 sec)

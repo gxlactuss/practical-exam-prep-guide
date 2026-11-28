@@ -1,0 +1,49 @@
+mysql> START TRANSACTION;
+Query OK, 0 rows affected (0.000 sec)
+
+mysql> DELETE FROM Student;
+Query OK, 3 rows affected (0.000 sec)
+
+mysql> SELECT COUNT(*) AS rows_inside_transaction FROM Student;
++-------------------------+
+| rows_inside_transaction |
++-------------------------+
+|                       0 |
++-------------------------+
+1 row in set (0.001 sec)
+
+mysql> ROLLBACK;
+Query OK, 0 rows affected (0.000 sec)
+
+mysql> SELECT COUNT(*) AS rows_after_rollback FROM Student;
++---------------------+
+| rows_after_rollback |
++---------------------+
+|                   3 |
++---------------------+
+1 row in set (0.000 sec)
+
+mysql> DELETE FROM Student;
+Query OK, 3 rows affected (0.001 sec)
+
+mysql> SELECT COUNT(*) AS rows_after_delete FROM Student;
++-------------------+
+| rows_after_delete |
++-------------------+
+|                 0 |
++-------------------+
+1 row in set (0.001 sec)
+
+mysql> DESC Student;
++-------------+-------------+------+-----+---------+-------+
+| Field       | Type        | Null | Key | Default | Extra |
++-------------+-------------+------+-----+---------+-------+
+| StudentID   | int         | NO   | PRI | NULL    |       |
+| StudentName | varchar(50) | NO   |     | NULL    |       |
+| Email       | varchar(60) | YES  |     | NULL    |       |
+| Phone       | char(10)    | YES  |     | NULL    |       |
+| Age         | int         | YES  |     | NULL    |       |
+| Status      | varchar(20) | YES  |     | Active  |       |
+| DeptID      | int         | YES  | MUL | NULL    |       |
++-------------+-------------+------+-----+---------+-------+
+7 rows in set (0.001 sec)

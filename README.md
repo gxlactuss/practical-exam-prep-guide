@@ -7,4 +7,4 @@ Lab practical and viva notes for Data Structure Lab (CEL302) and DBMS Lab.
 - `Scripts/build.sh` builds the PDFs (needs `tectonic`).
 - `Scripts/capture.py` runs a program or SQL file and saves the terminal screenshots (`uv run --project Scripts ...`).
 
-Done so far: DS Exp 1 (stack using array), DBMS Exp 3 (DDL and integrity constraints).
+Covered: DS Exp 1-10 and DBMS Exp 3-9 (DBMS has only 3-9).

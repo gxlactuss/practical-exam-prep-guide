@@ -1,0 +1,11 @@
+$ ./infix_postfix
+Enter infix expression: (A+B*C
+
+Symbol Stack          Postfix
+(      (              
+A      (              A
++      (+             A
+B      (+             AB
+*      (+*            AB
+C      (+*            ABC
+Invalid expression: '(' not closed

@@ -1,0 +1,166 @@
+\chapter{Experiment 3: Balanced brackets using a stack}\label{exp:ds3}
+
+\section*{Aim and problem}
+\textbf{Aim:} Stack application using an array. Write a program to check whether an expression
+contains balanced brackets: \texttt{()}, \texttt{\{\}} and \texttt{[]}.
+
+\textbf{Case study:} Climate Intelligence for Heatwave Monitoring. Before a station formula such as
+\texttt{\{[(T1+T2)*3]-T3\}} is used to compute a heat score, the system must check that every
+bracket is closed properly, otherwise the calculation would be wrong or crash.
+
+%======================================================================
+\section{Basic concepts}
+
+\subsection{What ``balanced'' means}
+An expression is \textbf{balanced} when
+\begin{enumerate}
+\item every opening bracket has a closing bracket of the \emph{same type}, and
+\item brackets are closed in the correct order (properly nested, the last opened is closed first).
+\end{enumerate}
+\begin{center}
+\small
+\begin{tabular}{l l l}
+\toprule
+\textbf{Expression} & \textbf{Balanced?} & \textbf{Reason} \\
+\midrule
+\texttt{\{[(T1+T2)*3]-T3\}} & Yes & Properly nested \\
+\texttt{(T1+[T2)]} & No & \texttt{[} is closed by \texttt{)}, wrong type and order \\
+\texttt{(T1+T2))} & No & Extra closing bracket \\
+\texttt{\{(T1+T2)*[T3} & No & Extra opening brackets never closed \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Why a stack}
+Think of opening brackets as doors you walk through. To leave, you must close the \emph{most
+recently opened} door first. ``Most recent first'' is exactly LIFO. So we push each opening
+bracket, and every closing bracket must match the one on top of the stack.
+
+\begin{keyidea}{Three ways to fail}
+(1) A closing bracket arrives and the stack is empty (extra closing). (2) A closing bracket
+arrives and the top is a different type (mismatch). (3) The expression ends and the stack is not
+empty (extra opening). Anything else is balanced.
+\end{keyidea}
+
+\subsection{Array representation}
+We reuse the stack of Experiment 1: a \texttt{char} array \texttt{STACK[MAX]} and \texttt{TOP = -1}
+for empty. Only the opening brackets are stored. Letters, digits and operators are ignored.
+
+\begin{center}
+\begin{tikzpicture}[c/.style={draw,minimum width=1.2cm,minimum height=0.6cm,font=\small\ttfamily}]
+\foreach \i/\v in {0/\{,1/[,2/(} \node[c,fill=blue!12] (a\i) at (0,\i*0.6) {\v};
+\foreach \i in {3,4} \node[c] (a\i) at (0,\i*0.6) {};
+\foreach \i in {0,...,4} \node[font=\scriptsize,anchor=east] at (-0.8,\i*0.6) {[\i]};
+\node[font=\small,anchor=west] (t) at (1.2,1.2) {TOP = 2};
+\draw[->] (t) -- (a2.east);
+\end{tikzpicture}
+\end{center}
+The picture shows the stack after reading \texttt{\{[(} of the example expression.
+
+\subsection{Applications}
+Every compiler and editor does this check. The same idea is used for HTML tags, nested function
+calls and checking the structure of code blocks.
+
+%======================================================================
+\section{Algorithm (lab manual)}
+\begin{algorithm}[H]
+\caption{CHECKBRACKETS(EXPR)}
+\begin{algorithmic}[1]
+\State TOP $\gets -1$
+\For{each character CH of EXPR}
+  \If{CH is ``('', ``\{'' or ``[''}
+    \State TOP $\gets$ TOP + 1;\quad STACK[TOP] $\gets$ CH \Comment{push}
+  \ElsIf{CH is ``)'', ``\}'' or ``]''}
+    \If{TOP = $-1$ \textbf{or} STACK[TOP] is not the matching opening bracket of CH}
+      \State \Return NOT BALANCED
+    \EndIf
+    \State TOP $\gets$ TOP $-$ 1 \Comment{pop}
+  \EndIf
+\EndFor
+\If{TOP = $-1$} \State \Return BALANCED
+\Else \State \Return NOT BALANCED \EndIf
+\end{algorithmic}
+\end{algorithm}
+
+%======================================================================
+\section{Dry run}
+Expression \texttt{\{[(T1+T2)*3]-T3\}}. Other characters (letters, digits, \texttt{+ * -}) are skipped, so
+only brackets are shown.
+\begin{center}
+\small
+\begin{tabular}{c l l l}
+\toprule
+\textbf{Symbol} & \textbf{Action} & \textbf{Stack (bottom to top)} & \textbf{TOP} \\
+\midrule
+start & & (empty) & $-1$ \\
+\texttt{\{} & push & \texttt{\{} & 0 \\
+\texttt{[} & push & \texttt{\{ [} & 1 \\
+\texttt{(} & push & \texttt{\{ [ (} & 2 \\
+\texttt{)} & top is \texttt{(}, match, pop & \texttt{\{ [} & 1 \\
+\texttt{]} & top is \texttt{[}, match, pop & \texttt{\{} & 0 \\
+\texttt{\}} & top is \texttt{\{}, match, pop & (empty) & $-1$ \\
+end & stack empty & & BALANCED \\
+\bottomrule
+\end{tabular}
+\end{center}
+Failing cases on the same stack: for \texttt{(T1+[T2)]} the \texttt{)} arrives with \texttt{[} on top
+(mismatch). For \texttt{(T1+T2))} the second \texttt{)} arrives with TOP $=-1$. For
+\texttt{\{(T1+T2)*[T3} the stack still holds \texttt{\{ [} at the end.
+
+%======================================================================
+\section{Program}
+File: \texttt{Solutions/DS/exp03/brackets.c}. Compile and run:
+\texttt{gcc brackets.c -o brackets} then \texttt{./brackets}. It reads one expression (no spaces)
+per run and prints each push and pop.
+\lstinputlisting[style=cstyle]{../../Solutions/DS/exp03/brackets.c}
+
+%======================================================================
+\section{Output}
+\shot{exp03/screenshots/1-balanced.png}{Balanced expression: three pushes and three matching pops}
+\shot{exp03/screenshots/2-mismatched-type.png}{Mismatched type: \texttt{)} arrives while \texttt{[} is on top}
+\shot{exp03/screenshots/3-extra-closing.png}{Extra closing bracket: stack is empty when the last \texttt{)} arrives}
+\shot{exp03/screenshots/4-extra-opening.png}{Extra opening bracket: two brackets are still open at the end}
+
+%======================================================================
+\section{Viva questions}
+\begin{enumerate}[leftmargin=*,itemsep=0.6em]
+\vq{What does balanced brackets mean?}
+{Every opening bracket has a closing bracket of the same type, and they are closed in the right
+order (properly nested).}
+\vq{Why is a stack used for this problem?}
+{The last opening bracket must be the first one closed. That is LIFO, which a stack gives.}
+\vq{What do you push on the stack?}
+{Only opening brackets. Closing brackets are never pushed, they pop a matching opening bracket.}
+\vq{When is the expression not balanced? Give all cases.}
+{(1) Closing bracket with an empty stack. (2) Closing bracket whose type differs from the top.
+(3) Stack not empty at the end.}
+\vq{Is \texttt{(T1+[T2)]} balanced? Why?}
+{No. The brackets are in equal numbers, but \texttt{)} meets \texttt{[} on top of the stack. They
+are not properly nested. Counting brackets alone is not enough.}
+\vq{What is the time and space complexity?}
+{$O(n)$ time, one pass over the expression. $O(n)$ space in the worst case (all opening
+brackets).}
+\vq{What happens to letters, digits and operators?}
+{They are ignored. Only the six bracket characters matter.}
+\vq{How do you detect an extra closing bracket?}
+{When a closing bracket arrives and TOP is $-1$ (underflow), there is nothing to match.}
+\vq{How do you detect an extra opening bracket?}
+{After the last character, TOP is not $-1$, so some brackets were never closed.}
+\vq{Do you need a stack if there is only one type of bracket?}
+{No, a counter is enough: add 1 for \texttt{(}, subtract 1 for \texttt{)}, never below 0, and 0 at
+the end. With several types the type of the latest open bracket matters, so we need a stack.}
+\vq{What is the stack size needed?}
+{At most the nesting depth, and in the worst case the length of the expression. The program uses
+MAX = 100 and reads at most 99 characters, so it cannot overflow.}
+\vq{Name other uses of this idea.}
+{Compilers checking code blocks and parentheses, matching HTML tags, and the bracket step in infix
+to postfix conversion (Experiment 2).}
+\end{enumerate}
+
+%======================================================================
+\section{Conclusion (sample)}
+We checked whether an expression has balanced brackets using a stack implemented with an array.
+Opening brackets were pushed and each closing bracket was matched with the top and popped. The
+expression is balanced only if no mismatch occurs, no closing bracket meets an empty stack, and
+the stack is empty at the end. The check takes $O(n)$ time and shows why LIFO suits nested
+structures.

@@ -1,0 +1,28 @@
+mysql> START TRANSACTION;
+Query OK, 0 rows affected (0.000 sec)
+
+mysql> INSERT INTO Account VALUES (1004, 'Sneha Iyer', 'Andheri', 9000.00);
+Query OK, 1 row affected (0.000 sec)
+
+mysql> SAVEPOINT after_insert;
+Query OK, 0 rows affected (0.000 sec)
+
+mysql> UPDATE Account SET Balance = 0 WHERE AccNo = 1001;
+Query OK, 1 row affected (0.000 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> SAVEPOINT after_update;
+Query OK, 0 rows affected (0.000 sec)
+
+mysql> DELETE FROM Account WHERE AccNo = 1002;
+Query OK, 1 row affected (0.000 sec)
+
+mysql> SELECT AccNo, Balance FROM Account;
++-------+----------+
+| AccNo | Balance  |
++-------+----------+
+|  1001 |     0.00 |
+|  1003 | 13000.00 |
+|  1004 |  9000.00 |
++-------+----------+
+3 rows in set (0.000 sec)

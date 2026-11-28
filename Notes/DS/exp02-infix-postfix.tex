@@ -1,0 +1,233 @@
+\chapter{Experiment 2: Infix to postfix conversion using a stack}\label{exp:ds2}
+
+\section*{Aim and problem}
+\textbf{Aim:} Convert an infix expression to a postfix expression using the stack ADT.
+
+\textbf{Case study:} Climate Intelligence for Heatwave Monitoring. A weather station formula such
+as a heat score \texttt{A+B*(C\^{}D-E)} must be evaluated by a machine. A computer finds infix
+(with brackets and precedence rules) awkward, so the formula is first converted to postfix, which
+can be evaluated with a simple stack and no brackets.
+
+%======================================================================
+\section{Basic concepts}
+
+\subsection{Infix, postfix and prefix}
+\begin{definition}{Notations}
+In \textbf{infix} the operator sits between its operands: \texttt{A+B}. In \textbf{postfix}
+(reverse Polish) it comes after them: \texttt{AB+}. In \textbf{prefix} (Polish) it comes before
+them: \texttt{+AB}.
+\end{definition}
+\begin{center}
+\small
+\begin{tabular}{l l l}
+\toprule
+\textbf{Infix} & \textbf{Postfix} & \textbf{Prefix} \\
+\midrule
+\texttt{A+B} & \texttt{AB+} & \texttt{+AB} \\
+\texttt{A+B*C} & \texttt{ABC*+} & \texttt{+A*BC} \\
+\texttt{(A+B)*C} & \texttt{AB+C*} & \texttt{*+ABC} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Postfix and prefix need \textbf{no brackets and no precedence rules}. The order of the operators
+already tells the order of evaluation. That is why compilers convert infix to postfix first.
+
+\subsection{Precedence and associativity}
+Precedence decides which operator is done first. Associativity decides the order when two
+operators of the \emph{same} precedence meet.
+\begin{center}
+\small
+\begin{tabular}{c l l}
+\toprule
+\textbf{Precedence} & \textbf{Operator} & \textbf{Associativity} \\
+\midrule
+3 (highest) & \texttt{\^{}} & Right to left \\
+2 & \texttt{*}  \texttt{/} & Left to right \\
+1 (lowest) & \texttt{+}  \texttt{-} & Left to right \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item Left associative: \texttt{A-B-C} means \texttt{(A-B)-C}, postfix \texttt{AB-C-}.
+\item Right associative: \texttt{A\^{}B\^{}C} means \texttt{A\^{}(B\^{}C)}, postfix \texttt{ABC\^{}\^{}}.
+\end{itemize}
+
+\begin{keyidea}{Same precedence: pop or push?}
+When a new operator has the \emph{same} precedence as the operator on top of the stack, a left
+associative operator \textbf{pops} the top first (do the earlier one first). A right associative
+operator (\texttt{\^{}}) \textbf{does not pop}, it is pushed on top, so the later one is done first.
+\end{keyidea}
+
+\subsection{The idea of the conversion}
+Operands go straight to the output in the same order. Operators must wait on the stack until
+their right operand is complete. A waiting operator is released (popped) when a later operator of
+lower or equal precedence arrives, or at the end. An opening bracket is a wall: nothing below it is
+popped until the matching closing bracket comes.
+
+\begin{note}{Manual vs this guide}
+The lab manual pops while ``precedence of ch $\le$ precedence of stack top''. That is right for
+\texttt{+ - * /} but wrong for \texttt{\^{}}: with $\le$, \texttt{A\^{}B\^{}C} becomes \texttt{AB\^{}C\^{}}
+(left associative), which is incorrect. The program here pops for $\le$ only when the new
+operator is not \texttt{\^{}}. The manual also pushes a special \texttt{\#} at the start to mark an
+empty stack. We test \texttt{TOP = -1} instead, which does the same job.
+\end{note}
+
+%======================================================================
+\section{Algorithm (lab manual)}
+Scan the infix expression from left to right.
+\begin{algorithm}[H]
+\caption{INFIXTOPOSTFIX(INFIX)}
+\begin{algorithmic}[1]
+\State Initialise an empty stack and an empty string POSTFIX
+\For{each character CH of INFIX}
+  \If{CH is an operand (letter or digit)} \State append CH to POSTFIX
+  \ElsIf{CH = ``('')} \State push CH
+  \ElsIf{CH = ``)''}
+    \While{stack not empty \textbf{and} top $\neq$ ``(''} \State pop and append to POSTFIX \EndWhile
+    \State pop ``('' and discard it
+  \Else \Comment{CH is an operator}
+    \While{stack not empty \textbf{and} top $\neq$ ``('' \textbf{and} (prec(top) $>$ prec(CH)
+       \textbf{or} (prec(top) = prec(CH) \textbf{and} CH $\neq$ ``\^{}''))}
+      \State pop and append to POSTFIX
+    \EndWhile
+    \State push CH
+  \EndIf
+\EndFor
+\While{stack not empty} \State pop and append to POSTFIX \EndWhile
+\State \Return POSTFIX
+\end{algorithmic}
+\end{algorithm}
+
+%======================================================================
+\section{Dry run}
+Expression: \texttt{A+B*(C\^{}D-E)\^{}(F+G*H)-I}. Read the table row by row: the stack is shown
+bottom to top, the rightmost character is the top.
+\begin{center}
+\small
+\begin{tabular}{c l l}
+\toprule
+\textbf{Symbol} & \textbf{Stack} & \textbf{Postfix so far} \\
+\midrule
+\texttt{A} &  & \texttt{A} \\
+\texttt{+} & \texttt{+} & \texttt{A} \\
+\texttt{B} & \texttt{+} & \texttt{AB} \\
+\texttt{*} & \texttt{+*} & \texttt{AB} \\
+\texttt{(} & \texttt{+*(} & \texttt{AB} \\
+\texttt{C} & \texttt{+*(} & \texttt{ABC} \\
+\texttt{\^{}} & \texttt{+*(\^{}} & \texttt{ABC} \\
+\texttt{D} & \texttt{+*(\^{}} & \texttt{ABCD} \\
+\texttt{-} & \texttt{+*(-} & \texttt{ABCD\^{}} \\
+\texttt{E} & \texttt{+*(-} & \texttt{ABCD\^{}E} \\
+\texttt{)} & \texttt{+*} & \texttt{ABCD\^{}E-} \\
+\texttt{\^{}} & \texttt{+*\^{}} & \texttt{ABCD\^{}E-} \\
+\texttt{(} & \texttt{+*\^{}(} & \texttt{ABCD\^{}E-} \\
+\texttt{F} & \texttt{+*\^{}(} & \texttt{ABCD\^{}E-F} \\
+\texttt{+} & \texttt{+*\^{}(+} & \texttt{ABCD\^{}E-F} \\
+\texttt{G} & \texttt{+*\^{}(+} & \texttt{ABCD\^{}E-FG} \\
+\texttt{*} & \texttt{+*\^{}(+*} & \texttt{ABCD\^{}E-FG} \\
+\texttt{H} & \texttt{+*\^{}(+*} & \texttt{ABCD\^{}E-FGH} \\
+\texttt{)} & \texttt{+*\^{}} & \texttt{ABCD\^{}E-FGH*+} \\
+\texttt{-} & \texttt{-} & \texttt{ABCD\^{}E-FGH*+\^{}*+} \\
+\texttt{I} & \texttt{-} & \texttt{ABCD\^{}E-FGH*+\^{}*+I} \\
+\textit{end} &  & \texttt{ABCD\^{}E-FGH*+\^{}*+I-} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Result: \texttt{ABCD\^{}E-FGH*+\^{}*+I-}. Key moments: at the first \texttt{)} everything above
+\texttt{(} (here \texttt{-}) is popped and the bracket is dropped. The second \texttt{\^{}} meets
+\texttt{*} on top, which has lower precedence, so \texttt{\^{}} is pushed. The final \texttt{-}
+pops \texttt{*} and \texttt{+} (higher and equal precedence, left associative).
+
+\subsection{Right associativity check}
+For \texttt{A\^{}B\^{}C} the second \texttt{\^{}} meets a \texttt{\^{}} on the stack. Equal precedence, but
+\texttt{\^{}} is right associative, so nothing is popped and the output is \texttt{ABC\^{}\^{}}.
+
+%======================================================================
+\section{Postfix evaluation and prefix (often asked)}
+\subsection{Evaluating a postfix expression}
+Scan left to right. Push each operand. For an operator, pop two values (the first popped is the
+\emph{right} operand), apply the operator, push the result. At the end one value is left, the answer.
+
+Example: \texttt{2 3 4 * +} (that is \texttt{2+3*4}).
+\begin{center}
+\small
+\begin{tabular}{c l}
+\toprule
+\textbf{Symbol} & \textbf{Stack (bottom to top)} \\
+\midrule
+2 & 2 \\
+3 & 2, 3 \\
+4 & 2, 3, 4 \\
+* & 2, 12 \quad (pop 4 and 3, push $3\times4$) \\
++ & 14 \quad (pop 12 and 2, push $2+12$) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Prefix}
+To get prefix from infix by this method, reverse the infix (swapping each bracket), convert it
+to postfix, and reverse the result. For \texttt{A+B*C}: reversed \texttt{C*B+A}, postfix
+\texttt{CB*A+}, reversed \texttt{+A*BC}. Prefix is
+evaluated by scanning from right to left, with the same stack steps as postfix.
+
+%======================================================================
+\section{Program}
+File: \texttt{Solutions/DS/exp02/infix\_postfix.c}. Compile and run:\\
+\texttt{gcc infix\_postfix.c -o ip} then \texttt{./ip}.
+It reads one
+expression (no spaces, single letter or digit operands) per run and prints the step table.
+\lstinputlisting[style=cstyle]{../../Solutions/DS/exp02/infix_postfix.c}
+
+%======================================================================
+\section{Output}
+\shot{exp02/screenshots/1-simple.png}{A+B*C: multiplication is done first, so postfix is ABC*+}
+\shot{exp02/screenshots/2-brackets-and-power.png}{The dry run expression with brackets and \^{}, matching the table above}
+\shot{exp02/screenshots/3-right-associative.png}{A\^{}B\^{}C-D: the two \^{} signs stay on the stack, giving ABC\^{}\^{}D-}
+\shot{exp02/screenshots/4-invalid.png}{Missing closing bracket is reported at the end}
+
+%======================================================================
+\section{Viva questions}
+\begin{enumerate}[leftmargin=*,itemsep=0.6em]
+\vq{What are infix, postfix and prefix?}
+{Infix has the operator between operands (\texttt{A+B}), postfix after them (\texttt{AB+}), prefix
+before them (\texttt{+AB}).}
+\vq{Why convert infix to postfix?}
+{Postfix has no brackets and no precedence rules, so a machine evaluates it in one left to right
+scan with a stack. Infix needs precedence, associativity and bracket handling.}
+\vq{Which data structure is used and why?}
+{A stack. Operators must wait until their operands are complete and the latest waiting operator is
+the first to be released, which is LIFO.}
+\vq{What is the order of precedence of operators?}
+{\texttt{\^{}} highest, then \texttt{*} and \texttt{/}, then \texttt{+} and \texttt{-}. Brackets override everything.}
+\vq{What is associativity? Which operator is right associative?}
+{It decides the order for operators of equal precedence. \texttt{+ - * /} are left to right,
+\texttt{\^{}} is right to left, so \texttt{A\^{}B\^{}C = A\^{}(B\^{}C)}.}
+\vq{What do you do on an opening and a closing bracket?}
+{Push \texttt{(}. On \texttt{)}, pop and output until \texttt{(} is on top, then pop and discard
+the \texttt{(}. Brackets never appear in postfix.}
+\vq{Convert \texttt{A+B*C} to postfix.}
+{\texttt{ABC*+}. The \texttt{*} has higher precedence than \texttt{+}, so \texttt{+} stays below
+it on the stack and is popped last.}
+\vq{When do we pop an operator from the stack?}
+{When the incoming operator has lower precedence, or equal precedence and is left associative.
+At the end we pop everything left.}
+\vq{Does the order of operands change during conversion?}
+{No. Operands are written to the output as they come, so they keep their order. Only the
+operators move.}
+\vq{How do you evaluate a postfix expression?}
+{Push operands. On an operator pop two, apply it (first popped is the right operand), push the
+result. The last value on the stack is the answer.}
+\vq{How do you get prefix from infix?}
+{Reverse the infix (swap brackets), convert to postfix, reverse the result. In prefix the operator
+comes first, and evaluation scans from right to left.}
+\vq{What is the time and space complexity?}
+{$O(n)$ time, since each symbol is pushed and popped at most once. $O(n)$ extra space for the stack.}
+\end{enumerate}
+
+%======================================================================
+\section{Conclusion (sample)}
+We converted infix expressions to postfix using a stack. Operands went directly to the output and
+operators waited on the stack according to precedence and associativity, with \texttt{\^{}} treated
+as right associative. Brackets were pushed and removed without appearing in the result. The
+conversion scans the expression once, so it takes $O(n)$ time. The postfix form can then be
+evaluated with a second stack and no brackets.

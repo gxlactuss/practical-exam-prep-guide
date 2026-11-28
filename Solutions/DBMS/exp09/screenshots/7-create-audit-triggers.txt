@@ -1,0 +1,31 @@
+mysql> CREATE TABLE Student_Audit (
+    ->   AuditID   INT AUTO_INCREMENT PRIMARY KEY,
+    ->   StudentID INT,
+    ->   OldMarks  INT,
+    ->   NewMarks  INT,
+    ->   Action    VARCHAR(10)
+    -> );
+Query OK, 0 rows affected (0.004 sec)
+
+mysql> DELIMITER //
+mysql> CREATE TRIGGER trg_marks_update
+    -> AFTER UPDATE ON Student
+    -> FOR EACH ROW
+    -> BEGIN
+    ->   IF NOT (OLD.Marks <=> NEW.Marks) THEN
+    ->     INSERT INTO Student_Audit (StudentID, OldMarks, NewMarks, Action)
+    ->     VALUES (OLD.StudentID, OLD.Marks, NEW.Marks, 'UPDATE');
+    ->   END IF;
+    -> END //
+Query OK, 0 rows affected (0.002 sec)
+
+mysql> CREATE TRIGGER trg_student_delete
+    -> AFTER DELETE ON Student
+    -> FOR EACH ROW
+    -> BEGIN
+    ->   INSERT INTO Student_Audit (StudentID, OldMarks, NewMarks, Action)
+    ->   VALUES (OLD.StudentID, OLD.Marks, NULL, 'DELETE');
+    -> END //
+Query OK, 0 rows affected (0.004 sec)
+
+mysql> DELIMITER ;

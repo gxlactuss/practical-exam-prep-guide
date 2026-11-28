@@ -1,0 +1,23 @@
+mysql> START TRANSACTION;
+Query OK, 0 rows affected (0.000 sec)
+
+mysql> UPDATE Account SET Balance = Balance - 5000 WHERE AccNo = 1001;
+Query OK, 1 row affected (0.000 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> UPDATE Account SET Balance = Balance + 5000 WHERE AccNo = 1002;
+Query OK, 1 row affected (0.000 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> SELECT AccNo, Balance FROM Account;
++-------+----------+
+| AccNo | Balance  |
++-------+----------+
+|  1001 | 20000.00 |
+|  1002 | 53000.50 |
+|  1003 | 13000.00 |
++-------+----------+
+3 rows in set (0.000 sec)
+
+mysql> COMMIT;
+Query OK, 0 rows affected (0.001 sec)

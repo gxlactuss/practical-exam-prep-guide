@@ -1,0 +1,331 @@
+\chapter{Experiment 7: Doubly Linked List ADT}\label{exp:ds7}
+
+\section*{Aim and problem}
+\textbf{Aim:} Implement Doubly Linked List ADT.
+
+\textbf{Case study:} Climate Intelligence for Heatwave Monitoring. The lab manual gives only the
+theory for this experiment, so we keep the same weather records as Experiment 6 (Station ID and
+temperature). An analyst wants to read the records from oldest to newest and also from newest to
+oldest, and to insert a record next to a given station. A doubly linked list supports both.
+
+\tikzset{
+  dn/.style={rectangle split,rectangle split parts=3,rectangle split horizontal,draw,
+    font=\small,inner sep=3pt},
+  da/.style={-{Stealth[length=2mm]},semithick},
+  dnull/.style={font=\small\ttfamily},
+  dlab/.style={font=\scriptsize\ttfamily},
+}
+\newcommand{\dl}[2]{\draw[da]($(#1.east)+(0,0.1)$)--($(#2.west)+(0,0.1)$);\draw[da]($(#2.west)+(0,-0.1)$)--($(#1.east)+(0,-0.1)$);}
+
+%======================================================================
+\section{Basic concepts}
+
+\subsection{The problem with a singly linked list}
+In a singly linked list, each node knows only the node after it. To delete a node, or to insert
+\emph{before} a node, we need the node in front of it, and the only way to find it is to walk
+again from \texttt{head}. We also cannot walk backward. It is like a one way street.
+
+\begin{definition}{Doubly linked list (DLL)}
+A \textbf{doubly linked list} is a linked list in which every node has \emph{two} pointers besides
+the data: \texttt{prev} (address of the previous node) and \texttt{next} (address of the next
+node). \texttt{head->prev} is \texttt{NULL} and the last node's \texttt{next} is \texttt{NULL}.
+\end{definition}
+
+\begin{lstlisting}[style=cstyle,numbers=none]
+struct Node {
+    int stationId;
+    int temp;
+    struct Node *prev;   /* node before this one */
+    struct Node *next;   /* node after this one  */
+};
+\end{lstlisting}
+
+\begin{center}
+\begin{tikzpicture}
+\node[dnull] (h) at (2.0,1.1) {head};
+\node[dn] (a) at (2.0,0) {\phantom{x}\nodepart{two}101\nodepart{three}\phantom{x}};
+\node[dn] (b) at (5.0,0) {\phantom{x}\nodepart{two}102\nodepart{three}\phantom{x}};
+\node[dn] (c) at (8.0,0) {\phantom{x}\nodepart{two}103\nodepart{three}\phantom{x}};
+\node[dnull] (n1) at (0,0) {NULL};
+\node[dnull] (n2) at (10.0,0) {NULL};
+\draw[da] (h) -- (a.north);
+\draw[da] (a.west) -- (n1.east);
+\draw[da] (c.east) -- (n2.west);
+\dl{a}{b}
+\dl{b}{c}
+\end{tikzpicture}
+\end{center}
+Each box has three parts: \texttt{prev} on the left, data in the middle, \texttt{next} on the
+right. The arrows between two neighbours run both ways. The rule that always holds is:
+\begin{center}
+\texttt{p->next->prev == p} \quad and \quad \texttt{p->prev->next == p}
+\end{center}
+
+\subsection{Singly vs doubly linked list vs array}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X X X}
+\toprule
+ & \textbf{Array} & \textbf{Singly LL} & \textbf{Doubly LL} \\
+\midrule
+Size & Fixed & Dynamic & Dynamic \\
+Access by index & $O(1)$ & $O(n)$ & $O(n)$ \\
+Insert/delete at front & $O(n)$ & $O(1)$ & $O(1)$ \\
+Delete a node when its pointer is known & $O(n)$ & $O(n)$ (need previous) & $O(1)$ \\
+Insert before a given node & $O(n)$ & $O(n)$ & $O(1)$ \\
+Traversal direction & Both & Forward only & Forward and backward \\
+Extra memory per element & None & 1 pointer & 2 pointers \\
+\bottomrule
+\end{tabularx}
+\end{center}
+So a DLL spends one more pointer per node and needs a little more care (four pointer changes
+for a middle insert instead of two) to gain backward traversal and easy deletion.
+
+\subsection{Insertion}
+Four ways, as in the manual. The safe order is: set the \emph{new node's} two pointers first,
+then fix the neighbours. Before touching a neighbour, check that it exists (is not NULL).
+
+\paragraph{1. At the front.} Steps: (1) \texttt{new->next = head}; (3) if the list is not empty,
+\texttt{head->prev = new}; (4) \texttt{head = new}. Step 2 is \texttt{new->prev = NULL}.
+\begin{center}
+\begin{tikzpicture}
+\node[dnull] (h) at (0,1.6) {head};
+\node[dn] (n) at (2.6,1.6) {\phantom{x}\nodepart{two}100\nodepart{three}\phantom{x}};
+\node[dn] (a) at (5.6,0) {\phantom{x}\nodepart{two}101\nodepart{three}\phantom{x}};
+\node[dn] (b) at (8.6,0) {\phantom{x}\nodepart{two}102\nodepart{three}\phantom{x}};
+\node[dlab] at (2.6,2.15) {new};
+\draw[da] (h) -- (n.west) node[midway,above,dlab]{4};
+\draw[da] ($(n.south east)+(-0.25,0)$) -- ($(a.north west)+(0.15,0)$) node[midway,circle,fill=white,inner sep=1pt,font=\tiny,draw=none]{1};
+\draw[da] ($(a.north west)+(0.45,0)$) -- ($(n.south east)+(0.05,0)$) node[midway,circle,fill=white,inner sep=1pt,font=\tiny,draw=none]{3};
+\dl{a}{b}
+\end{tikzpicture}
+\end{center}
+In the diagram, the numbers match the steps above (\texttt{new->prev = NULL} is set when the node is created, so it
+is not drawn).
+
+\paragraph{2. At the end.} Walk to the last node \texttt{p} and set \texttt{p->next = new} and
+\texttt{new->prev = p}. If the list is empty, the new node becomes \texttt{head}.
+
+\paragraph{3. After a given node \texttt{p}.}
+\begin{enumerate}[nosep]
+\item \texttt{new->next = p->next}
+\item \texttt{new->prev = p}
+\item if \texttt{p->next != NULL}, then \texttt{p->next->prev = new}
+\item \texttt{p->next = new}
+\end{enumerate}
+\begin{center}
+\begin{tikzpicture}
+\node[dn] (a) at (0,0) {\phantom{x}\nodepart{two}101\nodepart{three}\phantom{x}};
+\node[dn] (c) at (6.4,0) {\phantom{x}\nodepart{two}102\nodepart{three}\phantom{x}};
+\node[dn] (n) at (3.2,1.8) {\phantom{x}\nodepart{two}105\nodepart{three}\phantom{x}};
+\node[dlab] at (3.2,2.35) {new};
+\node[dlab,anchor=east] at (-1.4,0) {p};
+\draw[dashed,gray,-{Stealth[length=2mm]}] (a.east) -- (c.west);
+\draw[dashed,gray,-{Stealth[length=2mm]}] ($(c.west)+(0,-0.12)$) -- ($(a.east)+(0,-0.12)$);
+\draw[da] (n.south east) -- ($(c.north west)+(0.1,0)$) node[midway,circle,fill=white,inner sep=1pt,font=\tiny,draw=none]{1};
+\draw[da] (n.south west) -- ($(a.north east)+(-0.1,0)$) node[midway,circle,fill=white,inner sep=1pt,font=\tiny,draw=none]{2};
+\draw[da] ($(c.north)+(-0.1,0)$) -- (n.east) node[midway,circle,fill=white,inner sep=1pt,font=\tiny,draw=none]{3};
+\draw[da] ($(a.north)+(0.1,0)$) -- (n.west) node[midway,circle,fill=white,inner sep=1pt,font=\tiny,draw=none]{4};
+\end{tikzpicture}
+\end{center}
+
+\paragraph{4. Before a given node \texttt{p}.}
+\begin{enumerate}[nosep]
+\item \texttt{new->prev = p->prev}
+\item \texttt{new->next = p}
+\item if \texttt{p->prev != NULL}, then \texttt{p->prev->next = new}, else \texttt{head = new}
+\item \texttt{p->prev = new}
+\end{enumerate}
+This is the big gain over a singly list: \texttt{p->prev} gives the previous node directly, no
+walk from head.
+
+\subsection{Deletion}
+To delete node \texttt{p}, make its two neighbours point to each other, then free it:
+\begin{enumerate}[nosep]
+\item if \texttt{p->prev != NULL}, \texttt{p->prev->next = p->next}, else \texttt{head = p->next}
+\item if \texttt{p->next != NULL}, \texttt{p->next->prev = p->prev}
+\item \texttt{free(p)}
+\end{enumerate}
+\begin{center}
+\begin{tikzpicture}
+\node[dn] (a) at (0,0) {\phantom{x}\nodepart{two}101\nodepart{three}\phantom{x}};
+\node[dn,dashed,gray] (b) at (3.6,0) {\phantom{x}\nodepart{two}102\nodepart{three}\phantom{x}};
+\node[dn] (c) at (7.2,0) {\phantom{x}\nodepart{two}103\nodepart{three}\phantom{x}};
+\node[dlab,gray] at (3.6,-0.8) {p (freed)};
+\draw[dashed,gray,-{Stealth[length=2mm]}] ($(a.east)+(0,0.1)$) -- ($(b.west)+(0,0.1)$);
+\draw[dashed,gray,-{Stealth[length=2mm]}] ($(b.east)+(0,0.1)$) -- ($(c.west)+(0,0.1)$);
+\draw[da] (a.north east) to[bend left=45] node[midway,circle,fill=white,inner sep=1pt,font=\tiny,draw=none]{1} (c.north west);
+\draw[da] (c.south west) to[bend left=45] node[midway,circle,fill=white,inner sep=1pt,font=\tiny,draw=none]{2} (a.south east);
+\end{tikzpicture}
+\end{center}
+Deleting the first node (\texttt{head = p->next}) and the last node (nothing to fix on the right)
+are special cases already covered by the NULL checks above.
+
+\subsection{Display forward and backward}
+\textbf{Forward:} start at \texttt{head}, print, move by \texttt{next} until NULL.\\
+\textbf{Backward:} first walk to the last node, then print and move by \texttt{prev} until NULL.
+If every \texttt{prev} pointer was set correctly, the backward print is the exact reverse of the
+forward print. That makes it a good test of the program, and the screenshots below use it for that.
+
+\begin{mistake}{Forgetting a pointer or a NULL check}
+A DLL has up to four pointer changes per insert. Missing one (usually \texttt{p->next->prev})
+gives a list that prints fine forward but breaks backward. Using \texttt{p->next->prev} when
+\texttt{p} is the last node crashes, because \texttt{p->next} is NULL.
+\end{mistake}
+
+\subsection{Applications}
+Browser back and forward, undo and redo, music playlist with previous and next, a deque
+(insert and delete at both ends), LRU cache, text editor cursor movement.
+
+%======================================================================
+\section{Algorithm (lab manual)}
+The manual describes insertion at the front, after a given node, at the end and before a given
+node, and says deletion is the same as in a singly list but with both pointers fixed.
+
+\begin{algorithm}[H]
+\caption{INSERT-FRONT(HEAD, ID, TEMP)}
+\begin{algorithmic}[1]
+\State NEW $\gets$ allocate a node; NEW.stationId $\gets$ ID; NEW.temp $\gets$ TEMP; NEW.prev $\gets$ NULL
+\State NEW.next $\gets$ HEAD
+\If{HEAD $\ne$ NULL} \State HEAD.prev $\gets$ NEW \EndIf
+\State HEAD $\gets$ NEW
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{INSERT-END(HEAD, ID, TEMP)}
+\begin{algorithmic}[1]
+\State NEW $\gets$ allocate a node with ID, TEMP, NEW.next $\gets$ NULL, NEW.prev $\gets$ NULL
+\If{HEAD = NULL} \State HEAD $\gets$ NEW; exit \EndIf
+\State P $\gets$ HEAD
+\While{P.next $\ne$ NULL} \State P $\gets$ P.next \EndWhile
+\State P.next $\gets$ NEW
+\State NEW.prev $\gets$ P
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{INSERT-AFTER(HEAD, KEY, ID, TEMP)}
+\begin{algorithmic}[1]
+\State P $\gets$ node with stationId = KEY (search from HEAD); \textbf{if} P = NULL print ``Not found''; exit
+\State NEW $\gets$ allocate a node with ID, TEMP
+\State NEW.next $\gets$ P.next
+\State NEW.prev $\gets$ P
+\If{P.next $\ne$ NULL} \State P.next.prev $\gets$ NEW \EndIf
+\State P.next $\gets$ NEW
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{INSERT-BEFORE(HEAD, KEY, ID, TEMP)}
+\begin{algorithmic}[1]
+\State P $\gets$ node with stationId = KEY; \textbf{if} P = NULL print ``Not found''; exit
+\State NEW $\gets$ allocate a node with ID, TEMP
+\State NEW.prev $\gets$ P.prev
+\State NEW.next $\gets$ P
+\If{P.prev $\ne$ NULL} \State P.prev.next $\gets$ NEW \Else \State HEAD $\gets$ NEW \EndIf
+\State P.prev $\gets$ NEW
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{DELETE(HEAD, ID)}
+\begin{algorithmic}[1]
+\State P $\gets$ node with stationId = ID; \textbf{if} P = NULL print ``Not found''; exit
+\If{P.prev $\ne$ NULL} \State P.prev.next $\gets$ P.next \Else \State HEAD $\gets$ P.next \EndIf
+\If{P.next $\ne$ NULL} \State P.next.prev $\gets$ P.prev \EndIf
+\State FREE(P)
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{DELETE-FRONT / DELETE-END:} if HEAD = NULL print ``List is empty'', else find the first
+(HEAD) or last node (walk until next = NULL) and call DELETE on it.\\
+\textbf{DISPLAY-FORWARD:} P $\gets$ HEAD; while P $\ne$ NULL print and P $\gets$ P.next.\\
+\textbf{DISPLAY-BACKWARD:} P $\gets$ HEAD; walk until P.next = NULL; then while P $\ne$ NULL print and P $\gets$ P.prev.
+
+%======================================================================
+\section{Dry run}
+Records are \textit{ID, temperature}. The list is shown from head to tail.
+\begin{center}
+\small
+\begin{tabular}{l l l}
+\toprule
+\textbf{Operation} & \textbf{List after} & \textbf{Pointers touched} \\
+\midrule
+start & (empty) & head = NULL \\
+insert end 101, 38 & 101 & head = new \\
+insert end 102, 41 & 101, 102 & 101.next, 102.prev \\
+insert front 100, 36 & 100, 101, 102 & 100.next, 101.prev, head \\
+insert after 102: 105, 44 & 100, 101, 102, 105 & 102.next, 105.prev (102 was last) \\
+insert before 102: 103, 39 & 100, 101, 103, 102, 105 & 103.prev, 103.next, 101.next, 102.prev \\
+display backward & 105, 102, 103, 101, 100 & follows prev from the tail \\
+delete 102 & 100, 101, 103, 105 & 103.next, 105.prev, free 102 \\
+delete 999 & unchanged & not found \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%======================================================================
+\section{Program}
+File: \texttt{Solutions/DS/exp07/dll.c}. Compile and run:
+\texttt{gcc dll.c -o dll} then \texttt{./dll}. All nodes are freed before the program exits.
+\lstinputlisting[style=cstyle]{../../Solutions/DS/exp07/dll.c}
+
+%======================================================================
+\section{Output}
+Screenshots of real runs (inputs typed after each prompt).
+\shot{exp07/screenshots/1-insert-and-display.png}{Insert at end, front, after and before a node; the backward display is the reverse of the forward one}
+\shot{exp07/screenshots/2-insert-errors.png}{Insert after or before a station that does not exist gives ``not found''}
+\shot{exp07/screenshots/3-delete.png}{Delete front, end and by ID; the backward display still works after deletions}
+\shot{exp07/screenshots/4-empty-list.png}{Operations on an empty list give a message and do not crash}
+
+%======================================================================
+\section{Viva questions}
+\begin{enumerate}[leftmargin=*,itemsep=0.6em]
+\vq{What is a doubly linked list? What does a node contain?}
+{A linked list whose nodes have two pointers: \texttt{prev} to the previous node and \texttt{next}
+to the next node, plus the data (Station ID and temperature here).}
+\vq{What is the difference between a singly and a doubly linked list?}
+{A singly list can be traversed only forward and has one pointer per node. A doubly list can be
+traversed both ways and has two pointers per node, which costs extra memory but makes deletion and
+insertion before a node easier.}
+\vq{What are the values of head->prev and of the last node's next?}
+{Both are NULL. They mark the two ends of the list.}
+\vq{Why does deleting a node in a DLL not need a walk from head?}
+{The node itself holds \texttt{prev}, so we can reach its previous node directly. In a singly list
+we must search from head to find that node. With a node pointer, DLL deletion is $O(1)$.}
+\vq{How many pointers change when inserting in the middle? List them.}
+{Four: \texttt{new->next}, \texttt{new->prev}, \texttt{p->next->prev} and \texttt{p->next}. (A
+singly list changes only two.)}
+\vq{Why do we check p->next != NULL before p->next->prev = new?}
+{If \texttt{p} is the last node, \texttt{p->next} is NULL and using \texttt{->prev} on it crashes
+the program (null pointer dereference).}
+\vq{How does backward display prove the prev pointers are correct?}
+{Backward display uses only \texttt{prev}. If any \texttt{prev} was set wrongly, the output would
+skip or repeat nodes or crash. When it is exactly the reverse of the forward output, the links are
+consistent.}
+\vq{What is the time complexity of insert at front, insert at end and delete a given node?}
+{Front: $O(1)$. End: $O(n)$ because we walk to the last node (or $O(1)$ with a tail pointer).
+Delete when the node pointer is known: $O(1)$. Searching for the key first is $O(n)$.}
+\vq{What is the main disadvantage of a DLL compared to a singly list?}
+{Extra memory for the second pointer in every node, and more pointer updates (more chances for a
+bug) in every insert and delete.}
+\vq{Give applications of a doubly linked list.}
+{Browser back and forward, undo and redo, music playlist, LRU cache, implementing a deque, text
+editor cursor.}
+\vq{Which is better for random access, an array or a DLL? Why?}
+{An array, because \texttt{a[i]} is $O(1)$. In a DLL we must walk node by node, $O(n)$.}
+\vq{What happens to the pointers when we delete the head node?}
+{\texttt{head} moves to the next node and that node's \texttt{prev} is set to NULL (it is now the
+first). If it was the only node, \texttt{head} becomes NULL. Then the old node is freed.}
+\end{enumerate}
+
+%======================================================================
+\section{Conclusion (sample)}
+We implemented a doubly linked list in C to store weather records (Station ID and temperature).
+Each node has \texttt{prev} and \texttt{next} pointers, so the list can be displayed from head to
+tail and from tail to head. We inserted at the front, at the end, after a given station and before
+a given station, and deleted from the front, the end and by Station ID, taking care of the NULL
+cases. The backward display matched the reverse of the forward display, which showed the
+\texttt{prev} pointers were maintained correctly. Compared with the singly list, the doubly list uses
+extra memory and more pointer updates, but deletion and insertion before a node need no walk from head.

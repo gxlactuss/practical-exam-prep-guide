@@ -1,0 +1,40 @@
+$ ./dll
+Weather Records - Doubly Linked List
+
+1.Insert front  2.Insert end  3.Insert after  4.Insert before
+5.Delete front  6.Delete end  7.Delete by ID
+8.Display forward  9.Display backward  10.Exit
+Enter choice: 2
+New station ID: 101
+Temperature (C): 38
+Inserted station 101 at the end
+Enter choice: 2
+New station ID: 102
+Temperature (C): 41
+Inserted station 102 at the end
+Enter choice: 2
+New station ID: 103
+Temperature (C): 44
+Inserted station 103 at the end
+Enter choice: 2
+New station ID: 104
+Temperature (C): 39
+Inserted station 104 at the end
+Enter choice: 5
+Deleted station 101
+Enter choice: 6
+Deleted station 104
+Enter choice: 8
+Forward : NULL <-> [102, 41 C] <-> [103, 44 C] <-> NULL
+Enter choice: 9
+Backward: NULL <-> [103, 44 C] <-> [102, 41 C] <-> NULL
+Enter choice: 7
+Station ID: 999
+Station 999 not found
+Enter choice: 7
+Station ID: 102
+Deleted station 102
+Enter choice: 9
+Backward: NULL <-> [103, 44 C] <-> NULL
+Enter choice: 10
+Exiting

@@ -1,0 +1,34 @@
+mysql> SELECT DeptID, COUNT(*) AS Total_Students FROM Student
+    -> GROUP BY DeptID HAVING COUNT(*) > 2;
++--------+----------------+
+| DeptID | Total_Students |
++--------+----------------+
+|    101 |              4 |
+|    103 |              3 |
++--------+----------------+
+2 rows in set (0.000 sec)
+
+mysql> SELECT DeptID, COUNT(*) AS Adults FROM Student
+    -> WHERE Age >= 20 GROUP BY DeptID HAVING COUNT(*) >= 2;
++--------+--------+
+| DeptID | Adults |
++--------+--------+
+|    102 |      2 |
+|    103 |      2 |
+|    104 |      2 |
++--------+--------+
+3 rows in set (0.000 sec)
+
+mysql> SELECT Gender, DeptID, COUNT(*) AS Total FROM Student
+    -> WHERE DeptID IS NOT NULL
+    -> GROUP BY Gender, DeptID HAVING AVG(Fees) > 140000
+    -> ORDER BY Total DESC, DeptID;
++--------+--------+-------+
+| Gender | DeptID | Total |
++--------+--------+-------+
+| M      |    101 |     3 |
+| F      |    101 |     1 |
+| M      |    102 |     1 |
+| F      |    102 |     1 |
++--------+--------+-------+
+4 rows in set (0.001 sec)

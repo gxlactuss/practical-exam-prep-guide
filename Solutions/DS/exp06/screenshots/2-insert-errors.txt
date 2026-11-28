@@ -1,0 +1,24 @@
+$ ./sll
+Weather Records - Singly Linked List
+
+1.Insert begin  2.Insert end  3.Insert at position
+4.Delete begin  5.Delete end  6.Delete at position  7.Delete by ID
+8.Search  9.Count  10.Display  11.Exit
+Enter choice: 1
+Station ID: 101
+Temperature (C): 38
+Inserted station 101 at the beginning
+Enter choice: 3
+Station ID: 102
+Temperature (C): 41
+Position: 5
+Invalid position 5 (valid: 1 to 2)
+Enter choice: 3
+Station ID: 103
+Temperature (C): 41
+Position: 2
+Inserted station 103 at position 2
+Enter choice: 10
+Records: [101, 38 C] -> [103, 41 C] -> NULL
+Enter choice: 11
+Exiting

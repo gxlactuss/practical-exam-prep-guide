@@ -1,0 +1,26 @@
+mysql> INSERT INTO Employee_BKP
+    -> SELECT * FROM Employee WHERE Salary > 60000;
+Query OK, 2 rows affected (0.002 sec)
+Records: 2  Duplicates: 0  Warnings: 0
+
+mysql> SELECT * FROM Employee_BKP;
++-------+-------------+------------+----------+------+
+| EmpID | EmpName     | Department | Salary   | Age  |
++-------+-------------+------------+----------+------+
+|     1 | Amit Sharma | IT         | 75000.00 |   34 |
+|     2 | Neha Joshi  | IT         | 62000.00 |   29 |
++-------+-------------+------------+----------+------+
+2 rows in set (0.000 sec)
+
+mysql> INSERT INTO Employee_BKP
+    -> SELECT * FROM Employee WHERE EmpID NOT IN (SELECT EmpID FROM Employee_BKP);
+Query OK, 6 rows affected (0.001 sec)
+Records: 6  Duplicates: 0  Warnings: 0
+
+mysql> SELECT COUNT(*) AS rows_in_backup FROM Employee_BKP;
++----------------+
+| rows_in_backup |
++----------------+
+|              8 |
++----------------+
+1 row in set (0.001 sec)

@@ -1,0 +1,23 @@
+mysql> SELECT W.EmpName AS employee, M.EmpName AS manager
+    -> FROM Employee W LEFT JOIN Employee M ON W.ManagerID = M.EmpID;
++--------------+-------------+
+| employee     | manager     |
++--------------+-------------+
+| Amit Sharma  | NULL        |
+| Neha Joshi   | Amit Sharma |
+| Rahul Verma  | Amit Sharma |
+| Priya Nair   | Rahul Verma |
+| Sandeep Rao  | Rahul Verma |
+| Kavita Patil | Rahul Verma |
++--------------+-------------+
+6 rows in set (0.000 sec)
+
+mysql> SELECT A.EmpName, A.Salary, B.EmpName AS earns_less_than_him
+    -> FROM Employee A JOIN Employee B ON A.Salary > B.Salary
+    -> WHERE A.EmpID = 4;
++------------+----------+---------------------+
+| EmpName    | Salary   | earns_less_than_him |
++------------+----------+---------------------+
+| Priya Nair | 41000.00 | Sandeep Rao         |
++------------+----------+---------------------+
+1 row in set (0.000 sec)

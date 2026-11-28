@@ -1,0 +1,226 @@
+\chapter{Experiment 9: Views and triggers}\label{exp:db9}
+
+\section*{Aim and objective}
+\textbf{Aim:} Create and use views and triggers.
+
+\textbf{Objective:} Create views on one or more tables, update and drop them, and write triggers
+that run automatically on INSERT, UPDATE and DELETE for validation and auditing.
+
+\textbf{Case study:} the database \texttt{lab9\_college} with tables Department (DeptID, DeptName) and Student (StudentID, StudentName, DeptID, Marks, Result). Views show part of
+the data, and triggers check marks and keep a log of changes.
+
+%======================================================================
+\section{Basic concepts}
+
+\subsection{Views}
+\begin{definition}{View}
+A \textbf{view} is a virtual table defined by a stored SELECT query. It has rows and columns like
+a table, but it normally stores no data of its own. Each time you query the view, MySQL runs the
+stored SELECT on the base tables.
+\end{definition}
+
+Think of a view as a window cut into a wall: you see only the part you need, and what you see is
+always the current data behind it.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+\textbf{Use of a view} & \textbf{Example} \\
+\midrule
+Simplify queries & Save a long join once, then just \texttt{SELECT * FROM StudentDept}. \\
+Security & Show only some columns or rows: a clerk sees names and marks but not fees. \\
+Abstraction & If the base tables change, the view can be rewritten and users notice nothing. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{View commands}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+\textbf{Command} & \textbf{Purpose} \\
+\midrule
+\texttt{CREATE VIEW v AS SELECT ...;} & Create a view. \\
+\texttt{CREATE OR REPLACE VIEW v AS SELECT ...;} & Change the definition (create it if missing). The manual calls this ``update view''. \\
+\texttt{DROP VIEW v;} & Remove the view. The base tables and their data are untouched. \\
+\texttt{SHOW FULL TABLES;} & List tables and views. The column Table\_type says BASE TABLE or VIEW. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Updatable views and WITH CHECK OPTION}
+A simple view (one table, no GROUP BY, DISTINCT, aggregate functions or UNION) is
+\emph{updatable}: INSERT, UPDATE and DELETE on the view change the base table. A view built on a
+join is updatable only in limited ways (one base table per statement).
+
+\texttt{WITH CHECK OPTION} stops you from changing a row through the view in a way that makes the
+row vanish from the view. If the view shows only department 1, then inserting a department 2
+student through it is rejected (error 1369).
+
+\begin{keyidea}{View vs table}
+A table stores data, a view stores only a query. Dropping a view loses no data. Views cannot have
+their own indexes or constraints, and a view on a big join is only as fast as the join underneath.
+\end{keyidea}
+
+\subsection{Triggers}
+\begin{definition}{Trigger}
+A \textbf{trigger} is a stored program attached to a table that runs \emph{automatically}
+when an INSERT, UPDATE or DELETE happens on that table. You never call it yourself.
+\end{definition}
+
+A trigger has a timing and an event, so there are six kinds: BEFORE or AFTER, each for INSERT,
+UPDATE or DELETE.
+\begin{itemize}
+\item \textbf{BEFORE} triggers run before the row is written. Use them to validate or to change
+the incoming values.
+\item \textbf{AFTER} triggers run after the row is written. Use them for logging and for
+updating other tables.
+\end{itemize}
+Inside a trigger, \texttt{NEW.col} is the new value (INSERT and UPDATE) and \texttt{OLD.col} is
+the old value (UPDATE and DELETE). Only a BEFORE trigger may assign to \texttt{NEW}. To reject a
+row, raise an error with \texttt{SIGNAL SQLSTATE '45000' SET MESSAGE\_TEXT = '...'}; the
+statement is then cancelled.
+
+\begin{center}
+\small
+\begin{tabular}{l c c}
+\toprule
+\textbf{Event} & \textbf{OLD available} & \textbf{NEW available} \\
+\midrule
+INSERT & no & yes \\
+UPDATE & yes & yes \\
+DELETE & yes & no \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{note}{DELIMITER}
+A trigger body contains semicolons, so the mysql client would end the statement at the first one.
+\texttt{DELIMITER //} makes \texttt{//} the end marker while you create the trigger, and
+\texttt{DELIMITER ;} sets it back.
+\end{note}
+
+\begin{note}{MySQL version differences}
+The manual lists MySQL 5.6. Everything here works there. Only old versions limit a table to one
+trigger per timing and event (5.7 and later allow several). \texttt{SIGNAL} needs 5.5 or later.
+View names appear in lower case in \texttt{SHOW FULL TABLES} on this machine because of the
+file system's name rules.
+\end{note}
+
+%======================================================================
+\section{Queries}
+File: \texttt{Solutions/DBMS/exp09/exp09.sql}. Run it with \texttt{mysql -u root < exp09.sql}.
+Students 101, 102 and 105 are in department 1; Kabir (105) has NULL marks.
+
+\subsection{Create a view}
+\begin{sql}
+CREATE VIEW CompStudents AS
+  SELECT StudentID, StudentName, Marks FROM Student WHERE DeptID = 1;
+SELECT * FROM CompStudents;
+\end{sql}
+\shot{exp09/screenshots/1-create-view.png}{A view of department 1 students, queried like a table}
+
+\subsection{View on a join}
+\begin{sql}
+CREATE VIEW StudentDept AS
+  SELECT s.StudentID, s.StudentName, d.DeptName, s.Marks
+  FROM Student s JOIN Department d ON s.DeptID = d.DeptID;
+\end{sql}
+\shot{exp09/screenshots/2-join-view.png}{The join is written once; users just select from the view}
+
+\subsection{Updating through a view}
+\shot{exp09/screenshots/3-update-through-view.png}{UPDATE on the view changes the Student table (Sneha's marks 35 to 40). The join view is updatable too when the change touches one base table (Kabir's marks)}
+
+\subsection{WITH CHECK OPTION}
+\begin{sql}
+CREATE OR REPLACE VIEW CompStudents AS
+  SELECT StudentID, StudentName, DeptID, Marks FROM Student WHERE DeptID = 1
+  WITH CHECK OPTION;
+\end{sql}
+\shot{exp09/screenshots/4-with-check-option.png}{Inserting a department 1 student works. A department 2 student is rejected with error 1369}
+
+\subsection{SHOW FULL TABLES and DROP VIEW}
+\shot{exp09/screenshots/5-show-drop-view.png}{Table\_type tells views from base tables. DROP VIEW leaves the data in Student}
+
+\subsection{BEFORE INSERT trigger: validate marks and set Result}
+\begin{sql}
+DELIMITER //
+CREATE TRIGGER trg_marks_check
+BEFORE INSERT ON Student
+FOR EACH ROW
+BEGIN
+  IF NEW.Marks < 0 OR NEW.Marks > 100 THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Marks must be between 0 and 100';
+  END IF;
+  SET NEW.Result = IF(NEW.Marks >= 40, 'Pass', 'Fail');
+END //
+DELIMITER ;
+\end{sql}
+\shot{exp09/screenshots/6-before-insert-trigger.png}{Marks 72 gives Pass, 28 gives Fail (set by the trigger, never typed). Marks 120 is rejected with error 1644}
+
+\subsection{AFTER UPDATE and AFTER DELETE triggers: audit log}
+The log table \texttt{Student\_Audit} records old and new marks. The update trigger writes a row
+only when the marks really changed (\texttt{<=>} is the NULL-safe equals), so changing only the
+department adds nothing.
+\shot{exp09/screenshots/7-create-audit-triggers.png}{Creating the audit table and the two AFTER triggers}
+\shot{exp09/screenshots/8-audit-triggers.png}{Changing marks 72 to 55 is logged. Changing DeptID is not. Deleting student 109 logs the old marks with NewMarks NULL}
+
+\subsection{SHOW TRIGGERS and DROP TRIGGER}
+\texttt{SHOW TRIGGERS;} prints very wide rows, so the screenshot reads the same facts from the
+table information\_schema.TRIGGERS.
+\shot{exp09/screenshots/9-show-drop-trigger.png}{Three triggers listed, then trg\_student\_delete is dropped}
+
+\begin{examtip}{Trigger vs constraint}
+A CHECK or FOREIGN KEY constraint is declared on the column and is faster. Use a trigger when the
+rule needs logic a constraint cannot express, such as writing to a log table or computing a
+value.
+\end{examtip}
+
+%======================================================================
+\section{Viva questions}
+\begin{enumerate}[leftmargin=*,itemsep=0.6em]
+\vq{What is a view?}
+{A virtual table defined by a SELECT query. It stores the query, not the data, and shows current
+data from the base tables.}
+\vq{Why do we use views?}
+{To simplify complex queries, to hide columns or rows for security, and to give users a stable
+picture of the data even if the base tables change.}
+\vq{Difference between a view and a table?}
+{A table stores data physically. A view stores only a query and its data comes from the base
+tables when queried. Dropping a view does not delete any data.}
+\vq{Can we update data through a view?}
+{Yes for simple views on one table without aggregates, GROUP BY, DISTINCT or UNION. The change is
+made in the base table.}
+\vq{What is WITH CHECK OPTION?}
+{It makes INSERT and UPDATE through the view fail if the new row would not satisfy the view's
+WHERE condition, so rows cannot slip out of the view.}
+\vq{How do you change or remove a view?}
+{\texttt{CREATE OR REPLACE VIEW v AS ...} to change it, \texttt{DROP VIEW v;} to remove it.}
+\vq{What is a trigger?}
+{A stored program tied to a table that runs automatically on INSERT, UPDATE or DELETE.}
+\vq{Difference between BEFORE and AFTER triggers?}
+{BEFORE runs before the row is saved and can validate or change NEW values. AFTER runs after the
+row is saved and is used for logging or updating other tables.}
+\vq{What are OLD and NEW?}
+{NEW holds the incoming row values (INSERT, UPDATE). OLD holds the row values before the change
+(UPDATE, DELETE).}
+\vq{How do you stop a bad row inside a trigger?}
+{Raise an error with \texttt{SIGNAL SQLSTATE '45000' SET MESSAGE\_TEXT = '...'}. The statement
+fails and nothing is saved.}
+\vq{Why do we write DELIMITER // when creating a trigger?}
+{The trigger body has semicolons. Changing the delimiter lets the client send the whole
+CREATE TRIGGER as one statement.}
+\vq{Name the six kinds of trigger. How do you list and remove triggers?}
+{BEFORE INSERT, AFTER INSERT, BEFORE UPDATE, AFTER UPDATE, BEFORE DELETE, AFTER DELETE. Use
+\texttt{SHOW TRIGGERS;} to list and \texttt{DROP TRIGGER name;} to remove.}
+\end{enumerate}
+
+%======================================================================
+\section{Conclusion (sample)}
+We created views on one table and on a join, queried and updated the base table through a view,
+used WITH CHECK OPTION to block rows outside the view, and changed and dropped views. We wrote
+triggers that validate marks and set the result before an insert, and that log updates and deletes
+in an audit table using OLD and NEW. Views give simpler and safer access to data, and triggers
+keep the data correct automatically.

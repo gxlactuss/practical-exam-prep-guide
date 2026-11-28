@@ -1,0 +1,44 @@
+mysql> CREATE TABLE Trainee (
+    ->   TraineeName VARCHAR(30),
+    ->   Department  VARCHAR(30)
+    -> );
+Query OK, 0 rows affected (0.004 sec)
+
+mysql> INSERT INTO Trainee VALUES ('Isha Kulkarni', 'IT'), ('Varun Gupta', NULL);
+Query OK, 2 rows affected (0.001 sec)
+Records: 2  Duplicates: 0  Warnings: 0
+
+mysql> SELECT * FROM Trainee;
++---------------+------------+
+| TraineeName   | Department |
++---------------+------------+
+| Isha Kulkarni | IT         |
+| Varun Gupta   | NULL       |
++---------------+------------+
+2 rows in set (0.000 sec)
+
+mysql> SELECT DeptName FROM Department
+    -> WHERE DeptName NOT IN (SELECT Department FROM Trainee);
+Empty set (0.000 sec)
+
+mysql> SELECT DeptName FROM Department
+    -> WHERE DeptName NOT IN (SELECT Department FROM Trainee WHERE Department IS NOT NULL);
++----------+
+| DeptName |
++----------+
+| Finance  |
+| HR       |
+| Sales    |
++----------+
+3 rows in set (0.000 sec)
+
+mysql> SELECT DeptName FROM Department D
+    -> WHERE NOT EXISTS (SELECT * FROM Trainee T WHERE T.Department = D.DeptName);
++----------+
+| DeptName |
++----------+
+| Finance  |
+| HR       |
+| Sales    |
++----------+
+3 rows in set (0.000 sec)

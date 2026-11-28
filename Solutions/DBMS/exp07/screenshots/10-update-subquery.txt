@@ -1,0 +1,26 @@
+mysql> UPDATE Employee
+    -> SET Salary = Salary * 1.10
+    -> WHERE Department IN (SELECT Department FROM Employee WHERE Department = 'IT');
+ERROR 1093 (HY000): You can't specify target table 'Employee' for update in FROM clause
+mysql> UPDATE Employee
+    -> SET Salary = Salary * 1.10
+    -> WHERE Department IN
+    ->   (SELECT Department
+    ->    FROM (SELECT Department FROM Employee WHERE Department = 'IT') AS Temp);
+Query OK, 3 rows affected (0.001 sec)
+Rows matched: 3  Changed: 3  Warnings: 0
+
+mysql> SELECT EmpName, Department, Salary FROM Employee;
++--------------+------------+----------+
+| EmpName      | Department | Salary   |
++--------------+------------+----------+
+| Amit Sharma  | IT         | 82500.00 |
+| Neha Joshi   | IT         | 68200.00 |
+| Rahul Verma  | HR         | 45000.00 |
+| Priya Nair   | HR         | 38000.00 |
+| Sandeep Rao  | Sales      | 52000.00 |
+| Kavita Patil | Sales      | 58000.00 |
+| Rohan Mehta  | IT         | 52800.00 |
+| Anita Desai  | HR         | 51000.00 |
++--------------+------------+----------+
+8 rows in set (0.000 sec)

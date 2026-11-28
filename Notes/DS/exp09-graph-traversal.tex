@@ -1,0 +1,270 @@
+\chapter{Experiment 9: Graph traversal (DFS and BFS)}\label{exp:ds9}
+
+\section*{Aim and problem}
+\textbf{Aim:} Implement graph traversal techniques, Breadth First Search (BFS) and Depth First
+Search (DFS).
+
+\textbf{Case study (lab manual):} Climate Intelligence for Heatwave Monitoring. The Automated
+Weather Stations (AWS) are connected through a communication network. To check that
+observations can be collected from every station, we represent the network as a graph and run
+DFS and BFS from a given weather station.
+
+%======================================================================
+\section{Basic concepts}
+
+\subsection{What a graph is}
+Think of a map of weather stations with a line drawn between every two stations that can talk to
+each other. Stations are the dots, links are the lines. There is no top or parent, any station can
+link to any other, and there can be loops. That is a graph.
+
+\begin{definition}{Graph}
+A \textbf{graph} $G=(V,E)$ is a set of \textbf{vertices} $V$ (nodes) and a set of \textbf{edges}
+$E$ (connections between pairs of vertices). In an \textbf{undirected} graph an edge $uv$ works
+both ways. Two vertices joined by an edge are \textbf{adjacent} (neighbours). A tree is a graph
+with no cycle.
+\end{definition}
+
+The graph from the lab manual: $V=\{0,1,2,3,4\}$ and $E=\{01,12,23,34,04,14,13\}$. We name the
+stations Mumbai (0), Pune (1), Nashik (2), Nagpur (3) and Thane (4).
+\begin{center}
+\begin{tikzpicture}[gv,every node/.style={},
+  lab/.style={font=\scriptsize,anchor=center}]
+\foreach \i/\a/\n in {0/90/Mumbai,1/18/Pune,2/-54/Nashik,3/-126/Nagpur,4/162/Thane}
+  \node[gv] (v\i) at (\a:2.1) {\i};
+\foreach \i/\a/\n in {0/90/Mumbai,1/18/Pune,2/-54/Nashik,3/-126/Nagpur,4/162/Thane}
+  \node[font=\scriptsize] at (\a:2.85) {\n};
+\foreach \a/\b in {0/1,1/2,2/3,3/4,0/4,1/4,1/3} \draw[semithick] (v\a) -- (v\b);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Adjacency matrix}
+A $V\times V$ table: entry $[i][j]$ is 1 if there is an edge between $i$ and $j$, else 0. For an
+undirected graph the matrix is symmetric. This is what our program uses.
+\begin{center}
+\small
+\begin{tabular}{c|ccccc}
+ & 0 & 1 & 2 & 3 & 4 \\
+\midrule
+0 & 0 & 1 & 0 & 0 & 1 \\
+1 & 1 & 0 & 1 & 1 & 1 \\
+2 & 0 & 1 & 0 & 1 & 0 \\
+3 & 0 & 1 & 1 & 0 & 1 \\
+4 & 1 & 1 & 0 & 1 & 0 \\
+\end{tabular}
+\end{center}
+
+\subsection{Adjacency list}
+For each vertex, keep a list of its neighbours (usually a linked list). We scan neighbours in
+increasing order, the same as the matrix does.
+\begin{center}
+\small
+\begin{tabular}{l l}
+0 $\to$ 1, 4 & 3 $\to$ 1, 2, 4 \\
+1 $\to$ 0, 2, 3, 4 & 4 $\to$ 0, 1, 3 \\
+2 $\to$ 1, 3 & \\
+\end{tabular}
+\end{center}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X X}
+\toprule
+ & \textbf{Adjacency matrix} & \textbf{Adjacency list} \\
+\midrule
+Space & $O(V^2)$ & $O(V+E)$ \\
+Is $i$--$j$ an edge? & $O(1)$ & $O(\text{degree})$ \\
+All neighbours of $v$ & $O(V)$ & $O(\text{degree})$ \\
+Best for & Dense graphs, simple code & Sparse graphs \\
+\bottomrule
+\end{tabularx}
+\end{center}
+With a matrix, BFS and DFS take $O(V^2)$. With lists they take $O(V+E)$.
+
+\subsection{Why a visited array}
+A tree has no cycles, so a traversal never meets a node twice. A graph can have cycles (here
+1--3--4--1). Without a record of visited vertices the traversal would go round and round
+forever. So we keep \texttt{visited[V]}, all 0 at the start, and set \texttt{visited[v] = 1}
+the first time we reach $v$.
+
+\subsection{BFS: Breadth First Search}
+Like ripples in water: visit the start, then all its neighbours, then all their neighbours, level
+by level. It uses a \textbf{queue} (first in, first out) so the vertices found earlier are
+explored earlier.
+
+\subsection{DFS: Depth First Search}
+Like exploring a maze: keep going along one path as deep as possible, and when stuck, step back
+and try the next branch. It uses a \textbf{stack}. Writing it with recursion uses the system call
+stack automatically. The program prints the recursion path as the ``stack''.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X X}
+\toprule
+ & \textbf{BFS} & \textbf{DFS} \\
+\midrule
+Data structure & Queue & Stack (or recursion) \\
+Order & Level by level, nearest first & Deep along a path first \\
+Finds & Shortest path (fewest edges) in an unweighted graph & Any path, cycles, connectivity \\
+Time (matrix) & $O(V^2)$ & $O(V^2)$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{note}{Output depends on the neighbour order}
+A graph can have several valid BFS and DFS orders. Our program always looks at neighbours in
+increasing vertex number. A different rule gives a different, equally correct, order.
+\end{note}
+
+\begin{mistake}{Marking visited too late in BFS}
+Mark a vertex visited when it is \emph{put in the queue}, not when it is taken out. Otherwise
+the same vertex can be enqueued several times before it is processed.
+\end{mistake}
+
+\subsection{Applications}
+BFS: shortest path in unweighted graphs, level order, peer-to-peer and social network search,
+finding all stations within $k$ hops. DFS: cycle detection, connected components, topological
+sort, solving mazes. Here both answer the case study question: if a traversal from one station
+reaches all five, the network is connected.
+
+%======================================================================
+\section{Algorithm (lab manual)}
+
+\begin{algorithm}[H]
+\caption{BFS(G, START)}
+\begin{algorithmic}[1]
+\State let Q be an empty queue; visited[all] $\gets$ 0
+\State visited[START] $\gets$ 1; ENQUEUE(Q, START)
+\While{Q is not empty}
+  \State V $\gets$ DEQUEUE(Q); print V
+  \For{each neighbour W of V}
+    \If{visited[W] = 0} \State visited[W] $\gets$ 1; ENQUEUE(Q, W)
+    \EndIf
+  \EndFor
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{DFS(G, V)}
+\begin{algorithmic}[1]
+\State visited[V] $\gets$ 1; print V
+\For{each neighbour W of V}
+  \If{visited[W] = 0} \State DFS(G, W)
+  \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+%======================================================================
+\section{Dry run}
+Neighbours are taken in increasing order. The visited column shows \texttt{visited[0..4]}.
+
+\subsection*{BFS from station 0 (Mumbai)}
+\begin{center}
+\small
+\begin{tabular}{c c l l l}
+\toprule
+\textbf{Step} & \textbf{Dequeued} & \textbf{New in queue} & \textbf{Queue after} & \textbf{Visited} \\
+\midrule
+start & & 0 (start) & [0] & [1 0 0 0 0] \\
+1 & 0 & 1, 4 & [1 4] & [1 1 0 0 1] \\
+2 & 1 & 2, 3 (0, 4 seen) & [4 2 3] & [1 1 1 1 1] \\
+3 & 4 & none & [2 3] & [1 1 1 1 1] \\
+4 & 2 & none & [3] & [1 1 1 1 1] \\
+5 & 3 & none & [] & [1 1 1 1 1] \\
+\bottomrule
+\end{tabular}
+\end{center}
+BFS order: \textbf{0 1 4 2 3} (Mumbai, Pune, Thane, Nashik, Nagpur). Pune and Thane are one hop
+from Mumbai, Nashik and Nagpur are two hops.
+
+\subsection*{DFS from station 0 (Mumbai)}
+\begin{center}
+\small
+\begin{tabular}{c c l l}
+\toprule
+\textbf{Step} & \textbf{Visit} & \textbf{Stack (recursion path)} & \textbf{Why this next} \\
+\midrule
+1 & 0 & [0] & start \\
+2 & 1 & [0 1] & first unvisited neighbour of 0 \\
+3 & 2 & [0 1 2] & neighbours of 1: 0 seen, 2 new \\
+4 & 3 & [0 1 2 3] & neighbours of 2: 1 seen, 3 new \\
+5 & 4 & [0 1 2 3 4] & neighbours of 3: 1, 2 seen, 4 new \\
+\bottomrule
+\end{tabular}
+\end{center}
+Then 4 has no new neighbour (0, 1, 3 seen) and the calls return one by one back to 0.
+DFS order: \textbf{0 1 2 3 4}.
+
+\subsection*{From another start, station 3 (Nagpur)}
+\begin{center}
+\small
+\begin{tabular}{l l}
+\toprule
+\textbf{Traversal} & \textbf{Order and trace} \\
+\midrule
+BFS & 3, then queue [1 2 4]; dequeue 1 adds 0, giving [2 4 0]. Order: \textbf{3 1 2 4 0} \\
+DFS & 3, 1, 0, 4 (path [3 1 0 4]); stuck, go back to 1, then 2 (path [3 1 2]). Order: \textbf{3 1 0 4 2} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%======================================================================
+\section{Program}
+File: \texttt{Solutions/DS/exp09/graph.c}. Compile and run:
+\texttt{gcc graph.c -o graph} then \texttt{./graph}. The graph is built in \texttt{main} with
+\texttt{addEdge}. The BFS code prints the queue and visited array after each step, and the DFS
+code prints the recursion path on every visit, so the program output is the dry run.
+\lstinputlisting[style=cstyle]{../../Solutions/DS/exp09/graph.c}
+
+%======================================================================
+\section{Output}
+Screenshots of real runs.
+\shot{exp09/screenshots/1-graph-and-bfs.png}{Adjacency matrix, then BFS from station 0 and from station 3}
+\shot{exp09/screenshots/2-dfs.png}{DFS from station 0 and from station 3, and an invalid start station}
+
+%======================================================================
+\section{Viva questions}
+\begin{enumerate}[leftmargin=*,itemsep=0.6em]
+\vq{What is a graph? How is it different from a tree?}
+{A graph is a set of vertices and edges. A tree is a connected graph with no cycles and a
+parent-child structure. A graph can have cycles and no root.}
+\vq{How can a graph be represented in memory?}
+{Adjacency matrix ($V\times V$ array of 0 and 1) or adjacency list (a list of neighbours for each
+vertex). We used the matrix.}
+\vq{Compare adjacency matrix and adjacency list.}
+{Matrix: $O(V^2)$ space, edge check in $O(1)$, good for dense graphs. List: $O(V+E)$ space, good
+for sparse graphs, listing neighbours is faster.}
+\vq{Which data structure does BFS use? And DFS?}
+{BFS uses a queue. DFS uses a stack, or recursion which uses the call stack.}
+\vq{Why do we need the visited array?}
+{Graphs can have cycles. Without it we would visit a vertex again and again and may never stop.}
+\vq{What is the time complexity of BFS and DFS?}
+{$O(V+E)$ with an adjacency list and $O(V^2)$ with an adjacency matrix. Each vertex is visited once.}
+\vq{Which traversal gives the shortest path in an unweighted graph?}
+{BFS, because it reaches vertices in order of the number of edges from the start.}
+\vq{Is the BFS or DFS order unique?}
+{No. It depends on the start vertex and the order in which neighbours are examined. Ours uses
+increasing vertex number.}
+\vq{What is the BFS order of our graph from vertex 0?}
+{0 1 4 2 3. DFS order from 0 is 0 1 2 3 4.}
+\vq{What if the graph is not connected?}
+{A traversal from one vertex reaches only its component. To cover all vertices, run the traversal
+again from every vertex that is still unvisited. In our case study, vertices left unvisited are
+stations cut off from the network.}
+\vq{When do we mark a vertex visited in BFS?}
+{When it is enqueued. This stops the same vertex entering the queue twice.}
+\vq{Give applications of BFS and DFS.}
+{BFS: shortest path, level order, finding nearby nodes. DFS: cycle detection, connected
+components, topological sort, maze solving.}
+\vq{How do BFS and DFS relate to tree traversals?}
+{BFS on a tree is level order traversal. DFS on a tree gives preorder (and with different
+placement of the visit, inorder and postorder).}
+\end{enumerate}
+
+%======================================================================
+\section{Conclusion (sample)}
+We represented the weather station network as an undirected graph using an adjacency matrix and
+traversed it from a chosen station with BFS (using a queue) and DFS (using recursion). A visited
+array stopped the traversals from looping on the cycles in the graph. Both reached all five
+stations, so the network is connected. BFS visits stations by distance from the start, DFS goes as
+deep as possible first, and both take $O(V^2)$ time with a matrix.

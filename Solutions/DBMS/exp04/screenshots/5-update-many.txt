@@ -1,0 +1,15 @@
+mysql> UPDATE Student SET Status = 'Active' WHERE DeptID = 102;
+Query OK, 1 row affected (0.001 sec)
+Rows matched: 2  Changed: 1  Warnings: 0
+
+mysql> SELECT StudentID, StudentName, Status, DeptID FROM Student;
++-----------+----------------+--------+--------+
+| StudentID | StudentName    | Status | DeptID |
++-----------+----------------+--------+--------+
+|         1 | Amit Sharma    | Active |    101 |
+|         2 | Priya Nair     | Active |    101 |
+|         3 | Rohan Patil    | Active |    102 |
+|         4 | Sneha Kulkarni | Active |    102 |
+|         5 | Imran Shaikh   | Active |    103 |
++-----------+----------------+--------+--------+
+5 rows in set (0.000 sec)

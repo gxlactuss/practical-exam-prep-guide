@@ -1,0 +1,27 @@
+$ ./binary_search
+Sorted temperatures: 28 30 31 33 35 37 39 40 42 45 
+
+1.Binary search 2.Recursive search 3.Linear search 4.Exit
+Enter choice: 1
+Temperature to search: 39
+Step  low  high  mid  a[mid]  Decision
+1     0    9     4    35      39 > 35, go right
+2     5    9     7    40      39 < 40, go left
+3     5    6     5    37      39 > 37, go right
+4     6    6     6    39      found
+39 found at index 6
+
+1.Binary search 2.Recursive search 3.Linear search 4.Exit
+Enter choice: 2
+Temperature to search: 39
+39 found at index 6
+
+1.Binary search 2.Recursive search 3.Linear search 4.Exit
+Enter choice: 3
+Temperature to search: 39
+39 found at index 6
+Linear search used 7 comparisons
+
+1.Binary search 2.Recursive search 3.Linear search 4.Exit
+Enter choice: 4
+Exiting

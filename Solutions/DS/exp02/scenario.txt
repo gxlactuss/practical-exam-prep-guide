@@ -1,0 +1,8 @@
+## 1-simple
+A+B*C
+## 2-brackets-and-power
+A+B*(C^D-E)^(F+G*H)-I
+## 3-right-associative
+A^B^C-D
+## 4-invalid
+(A+B*C

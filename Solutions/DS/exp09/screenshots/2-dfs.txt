@@ -1,0 +1,33 @@
+$ ./graph
+Weather Station Network
+
+1.Show graph 2.BFS 3.DFS 4.Exit
+Enter choice: 3
+Start station (0-4): 0
+DFS from 0 (Mumbai)
+Visit 0  Mumbai   stack [0]
+Visit 1  Pune     stack [0 1]
+Visit 2  Nashik   stack [0 1 2]
+Visit 3  Nagpur   stack [0 1 2 3]
+Visit 4  Thane    stack [0 1 2 3 4]
+Reached 5 of 5 stations
+
+1.Show graph 2.BFS 3.DFS 4.Exit
+Enter choice: 3
+Start station (0-4): 3
+DFS from 3 (Nagpur)
+Visit 3  Nagpur   stack [3]
+Visit 1  Pune     stack [3 1]
+Visit 0  Mumbai   stack [3 1 0]
+Visit 4  Thane    stack [3 1 0 4]
+Visit 2  Nashik   stack [3 1 2]
+Reached 5 of 5 stations
+
+1.Show graph 2.BFS 3.DFS 4.Exit
+Enter choice: 3
+Start station (0-4): 9
+Invalid station
+
+1.Show graph 2.BFS 3.DFS 4.Exit
+Enter choice: 4
+Exiting

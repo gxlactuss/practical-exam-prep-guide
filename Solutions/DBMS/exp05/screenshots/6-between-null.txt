@@ -1,0 +1,40 @@
+mysql> SELECT StudentName, Age FROM Student WHERE Age BETWEEN 22 AND 23;
++--------------+------+
+| StudentName  | Age  |
++--------------+------+
+| Imran Shaikh |   22 |
+| Kabir Khan   |   23 |
+| Vikram Singh |   22 |
++--------------+------+
+3 rows in set (0.000 sec)
+
+mysql> SELECT StudentName, Age FROM Student WHERE Age NOT BETWEEN 18 AND 21;
++--------------+------+
+| StudentName  | Age  |
++--------------+------+
+| Imran Shaikh |   22 |
+| Kabir Khan   |   23 |
+| Vikram Singh |   22 |
++--------------+------+
+3 rows in set (0.000 sec)
+
+mysql> SELECT StudentName, Email FROM Student WHERE Email IS NULL;
++-------------+-------+
+| StudentName | Email |
++-------------+-------+
+| Rohan Patil | NULL  |
+| Kabir Khan  | NULL  |
++-------------+-------+
+2 rows in set (0.000 sec)
+
+mysql> SELECT StudentName, Email FROM Student WHERE Email = NULL;
+Empty set (0.000 sec)
+
+mysql> SELECT StudentName, Email FROM Student WHERE Email IS NOT NULL AND Age = 22;
++--------------+-----------------+
+| StudentName  | Email           |
++--------------+-----------------+
+| Imran Shaikh | imran@kjsit.in  |
+| Vikram Singh | vikram@kjsit.in |
++--------------+-----------------+
+2 rows in set (0.000 sec)

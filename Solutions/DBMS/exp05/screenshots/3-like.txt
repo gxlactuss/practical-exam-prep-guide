@@ -1,0 +1,31 @@
+mysql> SELECT StudentName FROM Student WHERE StudentName LIKE 'A%';
++-----------------+
+| StudentName     |
++-----------------+
+| Amit Sharma     |
+| Aman Verma      |
+| Anjali Deshmukh |
++-----------------+
+3 rows in set (0.000 sec)
+
+mysql> SELECT StudentName FROM Student WHERE StudentName LIKE '%a';
++-------------+
+| StudentName |
++-------------+
+| Amit Sharma |
+| Aman Verma  |
++-------------+
+2 rows in set (0.000 sec)
+
+mysql> SELECT StudentName FROM Student WHERE StudentName LIKE '%an%';
++-----------------+
+| StudentName     |
++-----------------+
+| Aman Verma      |
+| Rohan Patil     |
+| Imran Shaikh    |
+| Anjali Deshmukh |
+| Kabir Khan      |
+| Fatima Ansari   |
++-----------------+
+6 rows in set (0.000 sec)
