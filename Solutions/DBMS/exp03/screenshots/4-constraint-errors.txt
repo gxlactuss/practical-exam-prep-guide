@@ -1,0 +1,12 @@
+mysql> INSERT INTO Student (StudentID, StudentName, DeptID) VALUES (1, 'Duplicate Id', 101);
+ERROR 1062 (23000): Duplicate entry '1' for key 'student.PRIMARY'
+mysql> INSERT INTO Student (StudentID, StudentName, DeptID) VALUES (4, NULL, 101);
+ERROR 1048 (23000): Column 'StudentName' cannot be null
+mysql> INSERT INTO Student (StudentID, StudentName, Email) VALUES (4, 'Neha Joshi', 'amit@kjsit.in');
+ERROR 1062 (23000): Duplicate entry 'amit@kjsit.in' for key 'student.Email'
+mysql> INSERT INTO Student (StudentID, StudentName, Age) VALUES (4, 'Neha Joshi', 15);
+ERROR 3819 (HY000): Check constraint 'chk_age' is violated.
+mysql> INSERT INTO Student (StudentID, StudentName, DeptID) VALUES (4, 'Neha Joshi', 999);
+ERROR 1452 (23000): Cannot add or update a child row: a foreign key constraint fails (`collegedb`.`student`, CONSTRAINT `fk_dept` FOREIGN KEY (`DeptID`) REFERENCES `department` (`DeptID`))
+mysql> DELETE FROM Department WHERE DeptID = 101;
+ERROR 1451 (23000): Cannot delete or update a parent row: a foreign key constraint fails (`collegedb`.`student`, CONSTRAINT `fk_dept` FOREIGN KEY (`DeptID`) REFERENCES `department` (`DeptID`))

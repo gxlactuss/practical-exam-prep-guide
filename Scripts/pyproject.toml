@@ -1,0 +1,8 @@
+[project]
+name = "labguide-scripts"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "pexpect>=4.9.0",
+    "pillow>=13.0.0",
+]

@@ -1,0 +1,51 @@
+mysql> CREATE TABLE Department (
+    ->   DeptID      INT PRIMARY KEY,
+    ->   DeptName    VARCHAR(50) NOT NULL UNIQUE,
+    ->   Campus      VARCHAR(30) DEFAULT 'Main Campus',
+    ->   OfficeOpens TIME
+    -> );
+Query OK, 0 rows affected (0.008 sec)
+
+mysql> CREATE TABLE Student (
+    ->   StudentID   INT PRIMARY KEY,
+    ->   StudentName VARCHAR(50) NOT NULL,
+    ->   Gender      CHAR(1),
+    ->   Email       VARCHAR(100) UNIQUE,
+    ->   Age         INT,
+    ->   DOB         DATE,
+    ->   Fees        DECIMAL(10,2),
+    ->   AdmittedOn  DATETIME,
+    ->   IsHosteller BOOLEAN DEFAULT 0,
+    ->   Status      VARCHAR(20) DEFAULT 'Active',
+    ->   DeptID      INT,
+    ->   CONSTRAINT chk_age CHECK (Age >= 17),
+    ->   CONSTRAINT fk_dept FOREIGN KEY (DeptID) REFERENCES Department(DeptID)
+    -> );
+Query OK, 0 rows affected (0.009 sec)
+
+mysql> SHOW TABLES;
++---------------------+
+| Tables_in_collegedb |
++---------------------+
+| Department          |
+| Student             |
++---------------------+
+2 rows in set (0.001 sec)
+
+mysql> DESC Student;
++-------------+---------------+------+-----+---------+-------+
+| Field       | Type          | Null | Key | Default | Extra |
++-------------+---------------+------+-----+---------+-------+
+| StudentID   | int           | NO   | PRI | NULL    |       |
+| StudentName | varchar(50)   | NO   |     | NULL    |       |
+| Gender      | char(1)       | YES  |     | NULL    |       |
+| Email       | varchar(100)  | YES  | UNI | NULL    |       |
+| Age         | int           | YES  |     | NULL    |       |
+| DOB         | date          | YES  |     | NULL    |       |
+| Fees        | decimal(10,2) | YES  |     | NULL    |       |
+| AdmittedOn  | datetime      | YES  |     | NULL    |       |
+| IsHosteller | tinyint(1)    | YES  |     | 0       |       |
+| Status      | varchar(20)   | YES  |     | Active  |       |
+| DeptID      | int           | YES  | MUL | NULL    |       |
++-------------+---------------+------+-----+---------+-------+
+11 rows in set (0.002 sec)

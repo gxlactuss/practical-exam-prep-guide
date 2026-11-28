@@ -1,0 +1,35 @@
+mysql> INSERT INTO Department VALUES
+    ->   (101, 'Computer Engineering', 'Main Campus', '09:00:00'),
+    ->   (102, 'Information Technology', 'Main Campus', '09:30:00');
+Query OK, 2 rows affected (0.002 sec)
+Records: 2  Duplicates: 0  Warnings: 0
+
+mysql> INSERT INTO Department (DeptID, DeptName) VALUES (103, 'Electronics');
+Query OK, 1 row affected (0.002 sec)
+
+mysql> INSERT INTO Student (StudentID, StudentName, Gender, Email, Age, DOB, Fees, AdmittedOn, IsHosteller, DeptID) VALUES
+    ->   (1, 'Amit Sharma', 'M', 'amit@kjsit.in', 19, '2007-03-14', 155000.00, '2025-08-01 10:30:00', 1, 101),
+    ->   (2, 'Priya Nair',  'F', 'priya@kjsit.in', 18, '2008-01-22', 155000.00, '2025-08-01 11:00:00', 0, 101),
+    ->   (3, 'Rohan Patil', 'M', 'rohan@kjsit.in', 20, '2006-11-05', 148500.50, '2025-08-02 09:45:00', 0, 102);
+Query OK, 3 rows affected (0.003 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+mysql> SELECT * FROM Department;
++--------+------------------------+-------------+-------------+
+| DeptID | DeptName               | Campus      | OfficeOpens |
++--------+------------------------+-------------+-------------+
+|    101 | Computer Engineering   | Main Campus | 09:00:00    |
+|    102 | Information Technology | Main Campus | 09:30:00    |
+|    103 | Electronics            | Main Campus | NULL        |
++--------+------------------------+-------------+-------------+
+3 rows in set (0.000 sec)
+
+mysql> SELECT StudentID, StudentName, Age, Fees, IsHosteller, Status, DeptID FROM Student;
++-----------+-------------+------+-----------+-------------+--------+--------+
+| StudentID | StudentName | Age  | Fees      | IsHosteller | Status | DeptID |
++-----------+-------------+------+-----------+-------------+--------+--------+
+|         1 | Amit Sharma |   19 | 155000.00 |           1 | Active |    101 |
+|         2 | Priya Nair  |   18 | 155000.00 |           0 | Active |    101 |
+|         3 | Rohan Patil |   20 | 148500.50 |           0 | Active |    102 |
++-----------+-------------+------+-----------+-------------+--------+--------+
+3 rows in set (0.000 sec)

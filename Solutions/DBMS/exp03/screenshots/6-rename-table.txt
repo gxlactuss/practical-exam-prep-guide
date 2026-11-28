@@ -1,0 +1,23 @@
+mysql> RENAME TABLE Student TO Student_Details;
+Query OK, 0 rows affected (0.004 sec)
+
+mysql> SHOW TABLES;
++---------------------+
+| Tables_in_collegedb |
++---------------------+
+| Department          |
+| Student_Details     |
++---------------------+
+2 rows in set (0.001 sec)
+
+mysql> RENAME TABLE Student_Details TO Student;
+Query OK, 0 rows affected (0.005 sec)
+
+mysql> SHOW TABLES;
++---------------------+
+| Tables_in_collegedb |
++---------------------+
+| Department          |
+| Student             |
++---------------------+
+2 rows in set (0.001 sec)

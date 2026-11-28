@@ -1,0 +1,35 @@
+mysql> ALTER TABLE Student ADD Address VARCHAR(100);
+Query OK, 0 rows affected (0.006 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> ALTER TABLE Student MODIFY StudentName VARCHAR(80) NOT NULL;
+Query OK, 3 rows affected (0.026 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+mysql> ALTER TABLE Student ADD Phone CHAR(10);
+Query OK, 0 rows affected (0.006 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> ALTER TABLE Student ADD CONSTRAINT uq_student_phone UNIQUE (Phone);
+Query OK, 0 rows affected (0.024 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> DESC Student;
++-------------+---------------+------+-----+---------+-------+
+| Field       | Type          | Null | Key | Default | Extra |
++-------------+---------------+------+-----+---------+-------+
+| StudentID   | int           | NO   | PRI | NULL    |       |
+| StudentName | varchar(80)   | NO   |     | NULL    |       |
+| Gender      | char(1)       | YES  |     | NULL    |       |
+| Email       | varchar(100)  | YES  | UNI | NULL    |       |
+| Age         | int           | YES  |     | NULL    |       |
+| DOB         | date          | YES  |     | NULL    |       |
+| Fees        | decimal(10,2) | YES  |     | NULL    |       |
+| AdmittedOn  | datetime      | YES  |     | NULL    |       |
+| IsHosteller | tinyint(1)    | YES  |     | 0       |       |
+| Status      | varchar(20)   | YES  |     | Active  |       |
+| DeptID      | int           | YES  | MUL | NULL    |       |
+| Address     | varchar(100)  | YES  |     | NULL    |       |
+| Phone       | char(10)      | YES  | UNI | NULL    |       |
++-------------+---------------+------+-----+---------+-------+
+13 rows in set (0.002 sec)

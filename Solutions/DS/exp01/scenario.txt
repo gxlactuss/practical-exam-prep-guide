@@ -1,0 +1,45 @@
+## 1-push-and-display
+1
+Mumbai
+40
+1
+Pune
+38
+1
+Nagpur
+45
+4
+5
+## 2-overflow
+1
+Mumbai
+40
+1
+Pune
+38
+1
+Nagpur
+45
+1
+Nashik
+39
+1
+Jalgaon
+46
+1
+Akola
+44
+5
+## 3-peek-pop-underflow
+1
+Mumbai
+40
+1
+Nagpur
+45
+3
+2
+4
+2
+2
+5

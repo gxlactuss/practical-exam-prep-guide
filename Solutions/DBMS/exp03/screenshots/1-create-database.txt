@@ -1,0 +1,13 @@
+mysql> CREATE DATABASE CollegeDB;
+Query OK, 1 row affected (0.001 sec)
+
+mysql> SHOW DATABASES LIKE 'College%';
++---------------------+
+| Database (College%) |
++---------------------+
+| CollegeDB           |
++---------------------+
+1 row in set (0.001 sec)
+
+mysql> USE CollegeDB;
+Database changed

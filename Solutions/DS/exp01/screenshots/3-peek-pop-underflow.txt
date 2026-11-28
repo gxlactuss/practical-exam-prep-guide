@@ -1,0 +1,39 @@
+$ ./stack
+Heatwave Alert Stack (array size 5)
+
+1.Push  2.Pop  3.Peek  4.Display  5.Exit
+Enter choice: 1
+Station name: Mumbai
+Temperature (C): 40
+Alert pushed: Mumbai - 40 C
+
+1.Push  2.Pop  3.Peek  4.Display  5.Exit
+Enter choice: 1
+Station name: Nagpur
+Temperature (C): 45
+Alert pushed: Nagpur - 45 C
+
+1.Push  2.Pop  3.Peek  4.Display  5.Exit
+Enter choice: 3
+Latest alert (top): Nagpur - 45 C
+
+1.Push  2.Pop  3.Peek  4.Display  5.Exit
+Enter choice: 2
+Alert popped: Nagpur - 45 C
+
+1.Push  2.Pop  3.Peek  4.Display  5.Exit
+Enter choice: 4
+Alerts from top to bottom:
+  [0] Mumbai - 40 C   <- TOP
+
+1.Push  2.Pop  3.Peek  4.Display  5.Exit
+Enter choice: 2
+Alert popped: Mumbai - 40 C
+
+1.Push  2.Pop  3.Peek  4.Display  5.Exit
+Enter choice: 2
+Stack Underflow! No alerts to remove
+
+1.Push  2.Pop  3.Peek  4.Display  5.Exit
+Enter choice: 5
+Exiting

@@ -1,0 +1,276 @@
+\chapter{Experiment 3: DDL and integrity constraints}\label{exp:db3}
+
+\section*{Aim and objective}
+\textbf{Aim:} Create and populate a database using Data Definition Language (DDL) and integrity
+constraints.
+
+\textbf{Objective:} Create a database with DDL commands, apply PRIMARY KEY, FOREIGN KEY, NOT NULL,
+UNIQUE, CHECK and DEFAULT, and use the common MySQL data types.
+
+\textbf{Case study:} the lab manual's \texttt{CollegeDB} with two tables, \texttt{Department} and
+\texttt{Student} (each student belongs to one department). For the journal, the manual asks you to
+do the same for the tables of your own ER case study.
+
+%======================================================================
+\section{Basic concepts}
+
+\subsection{SQL command groups}
+SQL statements are grouped by what they do:
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule
+\textbf{Group} & \textbf{Commands} & \textbf{Works on} \\
+\midrule
+DDL (Definition) & CREATE, ALTER, DROP, TRUNCATE, RENAME & Structure (schema) of database objects \\
+DML (Manipulation) & INSERT, UPDATE, DELETE, SELECT & Rows (data) inside tables (Experiment 4) \\
+DCL (Control) & GRANT, REVOKE & User permissions \\
+TCL (Transaction) & COMMIT, ROLLBACK, SAVEPOINT & Transactions \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{definition}{DDL}
+\textbf{Data Definition Language} is the set of SQL commands that define or change the
+\emph{structure} of database objects (databases, tables, views, indexes). DDL statements are
+auto-committed in MySQL: they cannot be rolled back.
+\end{definition}
+
+\subsection{The DDL commands}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+\textbf{Command} & \textbf{Purpose and syntax} \\
+\midrule
+CREATE & Make a database or table. \texttt{CREATE DATABASE CollegeDB;} \texttt{CREATE TABLE t (col type constraint, ...);} \\
+ALTER & Change an existing table: \texttt{ADD} a column or constraint, \texttt{MODIFY} a column's type, \texttt{DROP COLUMN}, \texttt{RENAME COLUMN}. \\
+RENAME & Change a table's name. \texttt{RENAME TABLE Student TO Student\_Details;} \\
+TRUNCATE & Remove \emph{all rows}, keep the structure. \texttt{TRUNCATE TABLE Student;} \\
+DROP & Remove the table (structure and data) completely. \texttt{DROP TABLE Student;} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Helper commands: \texttt{USE db;} selects the database, \texttt{SHOW DATABASES;} and
+\texttt{SHOW TABLES;} list objects, \texttt{DESC table;} shows a table's columns, types, keys and
+defaults.
+
+\subsection{DELETE vs TRUNCATE vs DROP}
+This is the most asked viva question for this experiment.
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X X X}
+\toprule
+ & \textbf{DELETE} & \textbf{TRUNCATE} & \textbf{DROP} \\
+\midrule
+Type & DML & DDL & DDL \\
+Removes & Chosen rows (WHERE) or all rows & All rows & Rows and the table itself \\
+Structure kept & Yes & Yes & No \\
+WHERE allowed & Yes & No & No \\
+Rollback & Yes (inside a transaction) & No (auto-commit) & No (auto-commit) \\
+Speed & Slower, row by row & Fast, recreates the table & Fast \\
+AUTO\_INCREMENT & Not reset & Reset to start & Gone with table \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{MySQL data types}
+\begin{center}
+\small
+\begin{tabular}{l l l}
+\toprule
+\textbf{Type} & \textbf{Stores} & \textbf{Example} \\
+\midrule
+INT & Whole numbers & 101 \\
+DECIMAL(10,2) & Exact numbers: 10 digits in total, 2 after the point & 155000.00 \\
+VARCHAR(n) & Variable length text, up to n characters & 'Amit Sharma' \\
+CHAR(n) & Fixed length text, always n characters (padded) & 'M' \\
+DATE & Date, format YYYY-MM-DD & '2007-03-14' \\
+TIME & Time, HH:MM:SS & '09:00:00' \\
+DATETIME & Date and time & '2025-08-01 10:30:00' \\
+BOOLEAN & True/false, stored as TINYINT(1): 1 or 0 & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{keyidea}{CHAR vs VARCHAR}
+CHAR(10) always uses 10 characters of space (short values are padded with spaces), so it suits
+fixed length data like gender 'M'/'F' or a 10 digit phone number. VARCHAR(10) uses only as much
+as the value needs (plus 1 or 2 bytes for the length), so it suits names and emails.
+\end{keyidea}
+
+\subsection{Integrity constraints}
+\begin{definition}{Integrity constraint}
+A rule on a column or table that the DBMS checks on every INSERT, UPDATE and DELETE, so that
+wrong data can never enter the database. A statement that breaks a constraint is rejected with an
+error.
+\end{definition}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X >{\raggedright\arraybackslash\footnotesize}p{0.4\linewidth}}
+\toprule
+\textbf{Constraint} & \textbf{Rule} & \textbf{Example} \\
+\midrule
+PRIMARY KEY & Uniquely identifies each row. Unique and NOT NULL. Only one per table (may span several columns). & \texttt{StudentID INT PRIMARY KEY} \\
+FOREIGN KEY & Value must exist in the referenced table's primary key (or be NULL). Links two tables. & \texttt{FOREIGN KEY (DeptID) REFERENCES Department(DeptID)} \\
+NOT NULL & Column must have a value. & \texttt{StudentName VARCHAR(50) NOT NULL} \\
+UNIQUE & No two rows can have the same value. NULL is allowed (many NULLs too). & \texttt{Email VARCHAR(100) UNIQUE} \\
+CHECK & Value must satisfy a condition. & \texttt{CHECK (Age >= 17)} \\
+DEFAULT & Value used when none is given. & \texttt{Status VARCHAR(20) DEFAULT 'Active'} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The three kinds of integrity they enforce:
+\begin{itemize}
+\item \textbf{Entity integrity}: the primary key can never be NULL (every row is identifiable).
+\item \textbf{Referential integrity}: every foreign key value matches an existing primary key in
+the parent table. So you cannot add a student to department 999 if it does not exist, and you
+cannot delete a department that still has students (unless \texttt{ON DELETE CASCADE} or
+\texttt{SET NULL} is given).
+\item \textbf{Domain integrity}: each value is of the right type and range (data types, NOT NULL,
+CHECK, DEFAULT).
+\end{itemize}
+
+\begin{keyidea}{Column level vs table level}
+A constraint can be written next to the column (\texttt{Email VARCHAR(100) UNIQUE}) or as a
+separate line at the end of CREATE TABLE (\texttt{CONSTRAINT chk\_age CHECK (Age >= 17)}). The
+table level form is needed for composite keys, and naming a constraint lets you drop it later
+and makes error messages readable.
+\end{keyidea}
+
+\begin{note}{CHECK in MySQL 5.6}
+The manual lists MySQL 5.6. Versions before 8.0.16 \emph{parse} CHECK but silently ignore it, so
+\texttt{Age = 15} would be accepted. From 8.0.16 CHECK is enforced (error 3819, shown below). If
+the lab machine accepts the bad row, that is why.
+\end{note}
+
+%======================================================================
+\section{Queries}
+File: \texttt{Solutions/DBMS/exp03/exp03.sql}. Run the whole file with
+\texttt{mysql -u root < exp03.sql}, or paste each block at the \texttt{mysql>} prompt.
+
+\subsection{Create the database and tables}
+\begin{sql}
+CREATE DATABASE CollegeDB;
+USE CollegeDB;
+
+CREATE TABLE Department (
+  DeptID      INT PRIMARY KEY,
+  DeptName    VARCHAR(50) NOT NULL UNIQUE,
+  Campus      VARCHAR(30) DEFAULT 'Main Campus',
+  OfficeOpens TIME
+);
+CREATE TABLE Student (
+  StudentID   INT PRIMARY KEY,
+  StudentName VARCHAR(50) NOT NULL,
+  Gender      CHAR(1),
+  Email       VARCHAR(100) UNIQUE,
+  Age         INT,
+  DOB         DATE,
+  Fees        DECIMAL(10,2),
+  AdmittedOn  DATETIME,
+  IsHosteller BOOLEAN DEFAULT 0,
+  Status      VARCHAR(20) DEFAULT 'Active',
+  DeptID      INT,
+  CONSTRAINT chk_age CHECK (Age >= 17),
+  CONSTRAINT fk_dept FOREIGN KEY (DeptID) REFERENCES Department(DeptID)
+);
+\end{sql}
+Department must be created first, because Student's foreign key refers to it.
+
+\shot{exp03/screenshots/1-create-database.png}{CREATE DATABASE and USE}
+\shot{exp03/screenshots/2-create-tables.png}{CREATE TABLE, SHOW TABLES and DESC Student. Key column: PRI = primary key, UNI = unique, MUL = foreign key (index allows repeated values)}
+
+\subsection{Populate the tables}
+Department 103 is inserted with only two columns, so Campus takes its DEFAULT and OfficeOpens
+becomes NULL. Students do not give Status, so it becomes 'Active'.
+\shot{exp03/screenshots/3-populate.png}{INSERT rows and check them with SELECT}
+
+\subsection{Each constraint rejecting bad data}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X l}
+\toprule
+\textbf{Attempt} & \textbf{Constraint broken} & \textbf{Error} \\
+\midrule
+StudentID 1 again & PRIMARY KEY (duplicate) & 1062 \\
+StudentName NULL & NOT NULL & 1048 \\
+Email already used & UNIQUE & 1062 \\
+Age 15 & CHECK chk\_age & 3819 \\
+DeptID 999 & FOREIGN KEY (no such parent) & 1452 \\
+Delete department 101 & FOREIGN KEY (children still refer to it) & 1451 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\shot{exp03/screenshots/4-constraint-errors.png}{Every statement is rejected with an error}
+
+\subsection{ALTER TABLE}
+\begin{sql}
+ALTER TABLE Student ADD Address VARCHAR(100);
+ALTER TABLE Student MODIFY StudentName VARCHAR(80) NOT NULL;
+ALTER TABLE Student ADD Phone CHAR(10);
+ALTER TABLE Student ADD CONSTRAINT uq_student_phone UNIQUE (Phone);
+\end{sql}
+\shot{exp03/screenshots/5-alter-table.png}{New columns Address and Phone, StudentName widened to 80, Phone now UNI}
+
+\subsection{RENAME, TRUNCATE and DROP}
+\shot{exp03/screenshots/6-rename-table.png}{Rename Student and back}
+\shot{exp03/screenshots/7-truncate-drop.png}{TRUNCATE empties Student. Department cannot be truncated while a foreign key refers to it (error 1701). DROP removes both tables (child first)}
+
+\begin{examtip}{Order of DROP}
+Drop the child table (Student) before the parent (Department). Dropping the parent first fails
+because Student's foreign key still refers to it.
+\end{examtip}
+
+%======================================================================
+\section{Viva questions}
+\begin{enumerate}[leftmargin=*,itemsep=0.6em]
+\vq{What is DDL? Name its commands.}
+{Data Definition Language: commands that define the structure of database objects. CREATE,
+ALTER, DROP, TRUNCATE, RENAME.}
+\vq{Difference between DDL and DML?}
+{DDL changes structure (tables, columns) and is auto-committed. DML (INSERT, UPDATE, DELETE,
+SELECT) works on the rows and can be rolled back inside a transaction.}
+\vq{Difference between DELETE, TRUNCATE and DROP?}
+{DELETE (DML) removes chosen rows with WHERE and can be rolled back. TRUNCATE (DDL) removes all
+rows, keeps the structure, is faster and cannot be rolled back. DROP removes the whole table,
+structure and data.}
+\vq{What is an integrity constraint? Name the types.}
+{A rule the DBMS enforces so only valid data is stored. PRIMARY KEY, FOREIGN KEY, NOT NULL,
+UNIQUE, CHECK, DEFAULT. They give entity, referential and domain integrity.}
+\vq{Difference between PRIMARY KEY and UNIQUE?}
+{Both stop duplicates. A primary key also cannot be NULL and a table has only one. A table can
+have many UNIQUE columns and they accept NULL.}
+\vq{What is a foreign key? What is referential integrity?}
+{A column whose values must match the primary key of another (parent) table. Referential
+integrity means no child row points to a parent that does not exist.}
+\vq{What happens if you delete a parent row that is still referenced?}
+{By default it is rejected (error 1451, RESTRICT). With \texttt{ON DELETE CASCADE} the child rows are
+deleted too, with \texttt{ON DELETE SET NULL} the foreign key in the child becomes NULL.}
+\vq{What is a composite primary key?}
+{A primary key made of two or more columns together, e.g. \texttt{PRIMARY KEY (StudentID,
+CourseID)} in an enrolment table. Written at table level.}
+\vq{Difference between CHAR and VARCHAR?}
+{CHAR(n) is fixed length and padded with spaces, VARCHAR(n) is variable length and stores only
+what is needed. CHAR for fixed data (gender, PIN code), VARCHAR for names and emails.}
+\vq{What is the use of DEFAULT? What does DESC do?}
+{DEFAULT gives a column a value when the INSERT does not supply one. DESC (DESCRIBE) shows the
+columns of a table with type, NULL allowed, key and default.}
+\vq{How do you add, change and remove a column in an existing table?}
+{\texttt{ALTER TABLE t ADD col type;}, \texttt{ALTER TABLE t MODIFY col newtype;},
+\texttt{ALTER TABLE t DROP COLUMN col;}}
+\vq{What are a candidate key and a super key?}
+{A super key is any set of columns that identifies a row uniquely. A candidate key is a minimal
+super key (no extra columns). The primary key is the candidate key we choose; the others are
+alternate keys.}
+\end{enumerate}
+
+%======================================================================
+\section{Conclusion (sample)}
+We created the CollegeDB database with Department and Student tables using DDL commands and used
+INT, DECIMAL, VARCHAR, CHAR, DATE, TIME, DATETIME and BOOLEAN data types. We applied PRIMARY
+KEY, FOREIGN KEY, NOT NULL, UNIQUE, CHECK and DEFAULT and saw MySQL reject every row that broke a
+rule, which keeps the data correct. We changed the structure with ALTER and RENAME, and saw that
+TRUNCATE empties a table while DROP removes it completely.

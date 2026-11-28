@@ -1,0 +1,218 @@
+\chapter{Experiment 1: Stack ADT using an array}\label{exp:ds1}
+
+\section*{Aim and problem}
+\textbf{Aim:} Implement Stack ADT using an array.
+
+\textbf{Case study (lab manual):} Climate Intelligence for Heatwave Monitoring. Automated
+Weather Stations (AWS) keep generating heatwave alerts. Each new alert is pushed on a stack, so
+the most recent alert is always on top and can be reviewed first. Show \texttt{push},
+\texttt{pop}, \texttt{peek} and \texttt{display}.
+
+%======================================================================
+\section{Basic concepts}
+
+\subsection{What a stack is}
+Think of a pile of plates in the canteen. A washed plate goes on top, and you take a plate from
+the top. The plate that went in last comes out first. You never pull one from the middle.
+
+\begin{definition}{Stack}
+A \textbf{stack} is a linear data structure in which insertion and deletion happen at only one
+end, called the \textbf{top}. It follows \textbf{LIFO} (Last In, First Out): the element inserted
+last is removed first. (Same thing said the other way round: FILO, First In, Last Out.)
+\end{definition}
+
+In the case study, the newest heatwave alert is the one the operator wants to see first, which is
+exactly LIFO.
+
+\subsection{Abstract Data Type (ADT)}
+\begin{definition}{ADT}
+An \textbf{Abstract Data Type} describes \emph{what} a data type stores and \emph{what operations}
+it allows, without saying \emph{how} they are implemented. A stack is an ADT; an array or a linked
+list is one way to implement it.
+\end{definition}
+
+The stack ADT operations:
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{>{\ttfamily}l X l}
+\toprule
+\textrm{\textbf{Operation}} & \textbf{What it does} & \textbf{Time} \\
+\midrule
+push(x) & Insert x on top of the stack & $O(1)$ \\
+pop() & Remove and return the top element & $O(1)$ \\
+peek() / top() & Return the top element without removing it & $O(1)$ \\
+isEmpty() & True if the stack has no elements & $O(1)$ \\
+isFull() & True if no more space (only for a fixed size array) & $O(1)$ \\
+display() & Print all elements, top to bottom & $O(n)$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Array representation}
+We keep three things:
+\begin{itemize}
+\item \texttt{STACK[MAX]}: a fixed size array that holds the elements.
+\item \texttt{MAX}: the capacity of the array.
+\item \texttt{TOP}: the index of the topmost element. It starts at $-1$, meaning empty.
+\end{itemize}
+So the stack is \textbf{empty} when \texttt{TOP == -1} and \textbf{full} when
+\texttt{TOP == MAX-1} (the last valid index of an array of MAX elements is MAX$-$1).
+
+\begin{center}
+\begin{tikzpicture}[c/.style={draw,minimum width=1.9cm,minimum height=0.6cm,font=\small}]
+\foreach \i/\v in {0/Mumbai 40,1/Pune 38,2/Nagpur 45} \node[c,fill=blue!12] (a\i) at (0,\i*0.6) {\v};
+\foreach \i in {3,4} \node[c] (a\i) at (0,\i*0.6) {};
+\foreach \i in {0,...,4} \node[font=\scriptsize,anchor=east] at (-1.05,\i*0.6) {[\i]};
+\node[font=\small,anchor=west] (t) at (1.6,1.2) {TOP = 2};
+\draw[->] (t) -- (a2.east);
+\node[font=\small,anchor=west] at (1.6,2.4) {MAX = 5};
+\end{tikzpicture}
+\end{center}
+
+\subsection{Overflow and underflow}
+\begin{itemize}
+\item \textbf{Overflow}: trying to push when the stack is full (\texttt{TOP == MAX-1}).
+\item \textbf{Underflow}: trying to pop (or peek) when the stack is empty (\texttt{TOP == -1}).
+\end{itemize}
+Both must be checked \emph{before} changing TOP, otherwise the program writes outside the array
+or reads garbage.
+
+\begin{mistake}{Order of steps in push and pop}
+Push is ``increment TOP, then store''. Pop is ``read STACK[TOP], then decrement''. Doing push as
+``store then increment'' overwrites the current top element.
+\end{mistake}
+
+\subsection{Array vs linked list implementation}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X X}
+\toprule
+ & \textbf{Array} & \textbf{Linked list} \\
+\midrule
+Size & Fixed (MAX), decided at compile time & Grows as needed \\
+Overflow & Yes, when TOP = MAX$-$1 & Only when memory runs out \\
+Memory & No extra pointer per element & Extra \texttt{next} pointer per node \\
+Speed & Fast, simple index access & Slightly slower (malloc/free) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Applications of a stack}
+Undo in editors, browser back button, function calls and recursion (the call stack), infix to
+postfix conversion (Experiment 2), postfix evaluation, checking balanced brackets
+(Experiment 3), reversing a string, backtracking (maze, DFS).
+
+%======================================================================
+\section{Algorithm (lab manual)}
+
+\begin{algorithm}[H]
+\caption{PUSH(STACK, TOP, MAX, ITEM)}
+\begin{algorithmic}[1]
+\If{TOP = MAX $-$ 1} \State Print ``Overflow'' \Comment{stack is full}
+\Else
+  \State TOP $\gets$ TOP + 1
+  \State STACK[TOP] $\gets$ ITEM
+  \State Print ITEM ``inserted''
+\EndIf
+\State Exit
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{POP(STACK, TOP)}
+\begin{algorithmic}[1]
+\If{TOP = $-1$} \State Print ``Underflow'' \Comment{stack is empty}
+\Else
+  \State ITEM $\gets$ STACK[TOP]
+  \State TOP $\gets$ TOP $-$ 1
+  \State Print ITEM ``deleted''
+\EndIf
+\State Exit
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{PEEK:} if TOP = $-1$ print ``Stack is empty'', else print STACK[TOP] (TOP does not change).\\
+\textbf{DISPLAY:} if TOP = $-1$ print ``Stack is empty'', else for $i$ = TOP down to 0 print STACK[$i$].
+
+%======================================================================
+\section{Dry run}
+MAX = 5. Alerts are written as \textit{station temp}.
+\begin{center}
+\small
+\begin{tabular}{l c l l}
+\toprule
+\textbf{Operation} & \textbf{TOP after} & \textbf{Stack (bottom to top)} & \textbf{Message} \\
+\midrule
+start & $-1$ & (empty) & \\
+push(Mumbai 40) & 0 & Mumbai & Alert pushed \\
+push(Pune 38) & 1 & Mumbai, Pune & Alert pushed \\
+push(Nagpur 45) & 2 & Mumbai, Pune, Nagpur & Alert pushed \\
+push(Nashik 39) & 3 & \dots, Nashik & Alert pushed \\
+push(Jalgaon 46) & 4 & \dots, Nashik, Jalgaon & Alert pushed (now full) \\
+push(Akola 44) & 4 & unchanged & Overflow (TOP = MAX$-$1) \\
+peek() & 4 & unchanged & Jalgaon 46 \\
+pop() & 3 & Mumbai, Pune, Nagpur, Nashik & Jalgaon popped \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%======================================================================
+\section{Program}
+File: \texttt{Solutions/DS/exp01/stack.c}. Compile and run:
+\texttt{gcc stack.c -o stack} then \texttt{./stack}. MAX is 5 so overflow is easy to show.
+\lstinputlisting[style=cstyle]{../../Solutions/DS/exp01/stack.c}
+
+%======================================================================
+\section{Output}
+Screenshots of real runs (inputs typed after each prompt).
+\shot{exp01/screenshots/1-push-and-display.png}{Push three alerts, then display (newest on top)}
+\shot{exp01/screenshots/2-overflow.png}{Push five alerts to fill the stack; the sixth push gives overflow}
+\shot{exp01/screenshots/3-peek-pop-underflow.png}{Peek, pop until empty, then one more pop gives underflow}
+
+%======================================================================
+\section{Viva questions}
+\begin{enumerate}[leftmargin=*,itemsep=0.6em]
+\vq{What is a stack? Which principle does it follow?}
+{A linear data structure where insertion and deletion happen only at one end (the top). It follows
+LIFO: last in, first out.}
+\vq{What is an ADT? Why is a stack called an ADT?}
+{An Abstract Data Type defines the data and the operations allowed on it, not how they are
+coded. A stack is defined only by push, pop, peek, isEmpty, isFull, so it is an ADT. It can be
+implemented with an array or a linked list.}
+\vq{Why is TOP initialised to $-1$?}
+{Array indices start at 0. TOP points to the topmost element, and with no elements there is no
+valid index, so $-1$ means empty. The first push makes TOP = 0.}
+\vq{What are overflow and underflow? Give the conditions.}
+{Overflow: push on a full stack, \texttt{TOP == MAX-1}. Underflow: pop on an empty stack,
+\texttt{TOP == -1}.}
+\vq{What is the difference between pop and peek?}
+{Both look at the top element. Pop also removes it (TOP decreases by 1); peek leaves the stack
+unchanged.}
+\vq{What is the time complexity of push and pop?}
+{$O(1)$ for both, because they only change TOP and access one array cell. Display is $O(n)$.}
+\vq{What happens if you forget the overflow check in push?}
+{TOP becomes MAX and the program writes outside the array. In C this is undefined behaviour: it can
+overwrite other variables or crash.}
+\vq{Disadvantage of implementing a stack with an array?}
+{Fixed size. If MAX is too small we get overflow, if too large memory is wasted. A linked list
+stack grows as needed.}
+\vq{Does pop actually delete the value from the array?}
+{No. It only decrements TOP. The old value stays in memory but is treated as free space and is
+overwritten by the next push.}
+\vq{Where is a stack used in real life and in computers?}
+{Pile of plates, undo, browser back button, function call stack and recursion, infix to postfix,
+postfix evaluation, balanced brackets, reversing a string, backtracking.}
+\vq{How many stacks can be stored in one array?}
+{Two can share one array efficiently: one grows from index 0 upwards and the other from MAX$-$1
+downwards. Overflow happens only when the two tops meet.}
+\vq{How would you reverse a string using a stack?}
+{Push every character, then pop them all. They come out in reverse order because of LIFO.}
+\end{enumerate}
+
+%======================================================================
+\section{Conclusion (sample)}
+We implemented the Stack ADT using an array with a TOP variable that starts at $-1$. Heatwave
+alerts were pushed as they were generated, so the latest alert was always on top and could be
+read with peek or removed with pop. We checked overflow (TOP = MAX$-$1) before every push and
+underflow (TOP = $-1$) before every pop. All operations except display take $O(1)$ time. The main
+limit of the array version is its fixed size.

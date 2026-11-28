@@ -1,0 +1,42 @@
+$ ./stack
+Heatwave Alert Stack (array size 5)
+
+1.Push  2.Pop  3.Peek  4.Display  5.Exit
+Enter choice: 1
+Station name: Mumbai
+Temperature (C): 40
+Alert pushed: Mumbai - 40 C
+
+1.Push  2.Pop  3.Peek  4.Display  5.Exit
+Enter choice: 1
+Station name: Pune
+Temperature (C): 38
+Alert pushed: Pune - 38 C
+
+1.Push  2.Pop  3.Peek  4.Display  5.Exit
+Enter choice: 1
+Station name: Nagpur
+Temperature (C): 45
+Alert pushed: Nagpur - 45 C
+
+1.Push  2.Pop  3.Peek  4.Display  5.Exit
+Enter choice: 1
+Station name: Nashik
+Temperature (C): 39
+Alert pushed: Nashik - 39 C
+
+1.Push  2.Pop  3.Peek  4.Display  5.Exit
+Enter choice: 1
+Station name: Jalgaon
+Temperature (C): 46
+Alert pushed: Jalgaon - 46 C
+
+1.Push  2.Pop  3.Peek  4.Display  5.Exit
+Enter choice: 1
+Station name: Akola
+Temperature (C): 44
+Stack Overflow! Cannot add alert for Akola
+
+1.Push  2.Pop  3.Peek  4.Display  5.Exit
+Enter choice: 5
+Exiting

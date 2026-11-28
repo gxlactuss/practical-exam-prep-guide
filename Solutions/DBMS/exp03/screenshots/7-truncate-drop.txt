@@ -1,0 +1,16 @@
+mysql> TRUNCATE TABLE Student;
+Query OK, 0 rows affected (0.007 sec)
+
+mysql> SELECT * FROM Student;
+Empty set (0.001 sec)
+
+mysql> TRUNCATE TABLE Department;
+ERROR 1701 (42000): Cannot truncate a table referenced in a foreign key constraint (`CollegeDB`.`Student`, CONSTRAINT `fk_dept`)
+mysql> DROP TABLE Student;
+Query OK, 0 rows affected (0.005 sec)
+
+mysql> DROP TABLE Department;
+Query OK, 0 rows affected (0.004 sec)
+
+mysql> SHOW TABLES;
+Empty set (0.001 sec)
